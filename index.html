@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Hi+Melody&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Jua&family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <style>
 /* ==========================================================
    2027 VISION BOARD — kitsch retro Y2K magazine editor
@@ -67,7 +68,7 @@ button{cursor:pointer;}
   background-repeat:no-repeat; background-position:right 11px center;
 }
 .page-count{font-family:'Black Han Sans',sans-serif; font-size:14px; background:#141414; color:#fff; padding:5px 10px; border-radius:999px; white-space:nowrap;}
-.tools{display:flex; align-items:center; gap:5px; margin-left:auto; min-width:0;}
+.tools{display:flex; align-items:center; gap:4px; margin-left:auto; min-width:0;}
 .btn{
   display:inline-flex; align-items:center; justify-content:center; gap:5px;
   height:36px; padding:0 9px; font-size:13px; font-weight:800; white-space:nowrap;
@@ -629,7 +630,7 @@ body.ov-open .overview{display:block;}
 /* ===================== RESPONSIVE: MOBILE ===================== */
 @media (max-width: 900px){
   :root{--topH:96px;}
-  #app{grid-template-columns:1fr; grid-template-rows:var(--topH) 1fr 54px;}
+  #app{grid-template-columns:minmax(0,1fr); grid-template-rows:var(--topH) 1fr 54px;}
   .sidebar{display:none;}
   .topbar{flex-wrap:wrap; align-content:center; row-gap:4px; column-gap:6px; padding:4px 8px; height:var(--topH);}
   .brand-name{display:none;}
@@ -644,6 +645,7 @@ body.ov-open .overview{display:block;}
   .btn .lbl{font-size:11.5px;}
   .save-state{display:none;}
   .stage{grid-column:1; grid-row:2;}
+  .stage{max-width:100vw; overflow-x:auto;}
   .stage-inner{padding:8px;}
   .page-box{box-shadow:0 10px 0 rgba(20,20,20,.2), 0 14px 26px rgba(20,20,40,.3), 0 0 0 2px #141414;}
   .mobar{display:flex; grid-column:1; grid-row:3; align-items:center; gap:4px; padding:5px 6px; background:#fffdf8; border-top:2.5px solid #141414; z-index:40;}
@@ -694,6 +696,110 @@ body.ov-open .overview{display:block;}
   .print-sheet .slot-tools{display:none !important;}
 }
 
+
+/* ===================== FREE STICKERS ===================== */
+.sticker-layer{position:absolute; inset:0; z-index:9; pointer-events:none; overflow:visible;}
+.sticker{position:absolute; pointer-events:auto; touch-action:none; cursor:default; user-select:none; -webkit-user-select:none; transform-origin:center center;}
+body:not(.preview) .sticker{cursor:grab;}
+body:not(.preview) .sticker:active{cursor:grabbing;}
+.sticker img{display:block; width:100%; height:100%; pointer-events:none; -webkit-user-drag:none; user-select:none; object-fit:contain; filter:drop-shadow(0 4px 0 rgba(0,0,0,.16));}
+body.preview .sticker{pointer-events:none;}
+.sticker .sticker-frame{position:absolute; inset:0; border:none; pointer-events:none; border-radius:calc(8px * var(--ik,1));}
+body:not(.preview) .sticker.selected .sticker-frame{border:calc(2.5px * var(--ik,1)) dashed var(--a); box-shadow:0 0 0 calc(2px * var(--ik,1)) rgba(255,255,255,.9);}
+.sticker-handle{display:none; position:absolute; width:calc(22px * var(--ik,1)); height:calc(22px * var(--ik,1)); background:#fff; border:calc(3px * var(--ik,1)) solid var(--ink); border-radius:50%; box-shadow:0 calc(2px * var(--ik,1)) 0 rgba(0,0,0,.35); z-index:12; touch-action:none;}
+body:not(.preview) .sticker.selected .sticker-handle{display:block;}
+.sticker-handle[data-h="nw"]{left:calc(-11px * var(--ik,1)); top:calc(-11px * var(--ik,1)); cursor:nwse-resize;}
+.sticker-handle[data-h="ne"]{right:calc(-11px * var(--ik,1)); top:calc(-11px * var(--ik,1)); cursor:nesw-resize;}
+.sticker-handle[data-h="sw"]{left:calc(-11px * var(--ik,1)); bottom:calc(-11px * var(--ik,1)); cursor:nesw-resize;}
+.sticker-handle[data-h="se"]{right:calc(-11px * var(--ik,1)); bottom:calc(-11px * var(--ik,1)); cursor:nwse-resize;}
+.sticker-handle.rot{left:50%; top:calc(-42px * var(--ik,1)); margin-left:calc(-11px * var(--ik,1)); background:var(--a2); cursor:grab; font-size:calc(13px * var(--ik,1)); line-height:1; font-weight:900; color:var(--ink); display:none; align-items:center; justify-content:center;}
+body:not(.preview) .sticker.selected .sticker-handle.rot{display:flex;}
+
+.sbar{position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:77; display:flex; align-items:center; gap:5px; padding:6px 8px; background:#fffdf8; border:2.5px solid #141414; border-radius:999px; box-shadow:4px 4px 0 #141414; max-width:calc(100vw - 12px); overflow-x:auto; scrollbar-width:none;}
+.sbar[hidden]{display:none;}
+.sbar::-webkit-scrollbar{display:none;}
+.sbar .sg{font-size:11.5px; font-weight:900; color:#6a645d; padding:0 4px; white-space:nowrap; flex:0 0 auto;}
+.sbar button{height:36px; min-width:36px; padding:0 10px; border-radius:999px; border:2px solid #141414; background:#fff; font-weight:900; font-size:13px; white-space:nowrap; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;}
+.sbar button:hover{background:#fff3bf;}
+.sbar button.primary{background:var(--a); color:#fff;}
+.sbar button.danger{background:#ff4d6d; color:#fff;}
+.sbar .tb-sep{width:2px; height:22px; background:rgba(20,20,20,.2); margin:0 2px; flex:0 0 auto;}
+
+.sticker-lib{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+.sl-item{position:relative; background:#fff; border:2px solid #141414; border-radius:12px; box-shadow:2px 2px 0 #141414; padding:6px; display:flex; flex-direction:column; gap:5px; align-items:center; cursor:pointer;}
+.sl-item:hover{background:#fff6cf;}
+.sl-thumb{width:100%; aspect-ratio:1/1; border-radius:8px; background:repeating-conic-gradient(#e9e6e0 0 25%, #fff 0 50%) 0 0 / 14px 14px; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1.5px solid rgba(20,20,20,.2);}
+.sl-thumb img{max-width:92%; max-height:92%; object-fit:contain; pointer-events:none;}
+.sl-name{font-size:10.5px; font-weight:800; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.sl-del{position:absolute; top:-8px; right:-8px; width:24px; height:24px; border-radius:50%; border:2px solid #141414; background:#fff; font-size:11px; font-weight:900; padding:0; box-shadow:1.5px 1.5px 0 #141414; z-index:2;}
+.sticker-page-list{display:flex; flex-direction:column; gap:6px;}
+.spl-item{display:flex; align-items:center; gap:8px; background:#fff; border:2px solid #141414; border-radius:12px; padding:5px 8px; font-size:12.5px; font-weight:800; cursor:pointer;}
+.spl-item img{width:34px; height:34px; object-fit:contain; background:repeating-conic-gradient(#e9e6e0 0 25%, #fff 0 50%) 0 0 / 10px 10px; border-radius:6px; flex:0 0 auto;}
+.spl-item .sp-btns{margin-left:auto; display:flex; gap:4px; flex:0 0 auto;}
+.spl-item .sp-btns button{width:28px; height:28px; border-radius:8px; border:2px solid #141414; background:#fff; font-size:11px; font-weight:900; padding:0;}
+.spl-item .sp-btns button:hover{background:#fff3bf;}
+
+.pdfstep{font-size:14.5px; font-weight:800; min-height:20px;}
+.pdfbar{height:26px; border:2.5px solid #141414; border-radius:999px; background:#f2ede4; overflow:hidden;}
+.pdfbar i{display:block; height:100%; width:0%; background:repeating-linear-gradient(45deg, var(--a) 0 14px, var(--a4) 14px 28px); transition:width .25s;}
+
+@media (max-width: 1500px){
+  .save-state{display:none;}
+}
+@media (max-width: 900px){
+  .sbar{bottom:64px; padding:5px 6px; gap:4px; max-width:calc(100vw - 8px);}
+  .sbar button{height:32px; padding:0 9px; font-size:12px;}
+  .sbar .sg{display:none;}
+  .sticker-lib{grid-template-columns:repeat(3,1fr);}
+}
+
+
+/* ===================== MOBILE POLISH + SAFE AREA ===================== */
+#moreBtn{display:none;}
+.btn .lbl-s{display:none;}
+.bs{display:none;}
+.more-grid{display:flex; flex-direction:column; gap:8px;}
+
+@media (max-width: 900px){
+  /* core toolbar only: 미리보기 · 스티커 · 테마 · 글씨체 · PDF · 더보기 */
+  #overviewBtn, #saveBtn, #pngBtn, #printBtn, #resetBtn{display:none;}
+  #moreBtn{display:inline-flex;}
+  #pdfBtn .lbl{display:none;}
+  #pdfBtn .lbl-s{display:inline;}
+  .tools{overflow-x:auto; gap:3px;}
+  .btn{padding:0 6px; font-size:11px; gap:2px; height:31px;}
+  .btn .ico{font-size:13px;}
+  .btn .lbl, .btn .lbl-s{font-size:11px;}
+  #previewBtn .lbl, #fontBtn .lbl{display:none;}
+  #previewBtn .lbl-s, #fontBtn .lbl-s{display:inline;}
+  /* safe-area */
+  #app{grid-template-rows:var(--topH) minmax(0, 1fr) calc(54px + env(safe-area-inset-bottom, 0px));}
+  .mobar{padding-bottom: env(safe-area-inset-bottom, 0px);}
+  .sbar{bottom: calc(64px + env(safe-area-inset-bottom, 0px)); padding:5px 6px; gap:3px; max-width:calc(100vw - 8px);}
+  .sbar button{height:34px; min-width:34px; padding:0 8px; font-size:12.5px;}
+  .sbar .bl{display:none;}
+  .sbar .bs{display:inline;}
+  .sbar .tb-sep{margin:0;}
+  .ftool{bottom: calc(64px + env(safe-area-inset-bottom, 0px));}
+  .swatch-pop{bottom: calc(112px + env(safe-area-inset-bottom, 0px));}
+  .toast{bottom: calc(122px + env(safe-area-inset-bottom, 0px));}
+  .drawer{padding-bottom: env(safe-area-inset-bottom, 0px);}
+  .overview{bottom: calc(54px + env(safe-area-inset-bottom, 0px));}
+  .modal-card{padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);}
+  /* bigger canvas on phone: minimal stage padding */
+  .stage-inner{padding:6px;}
+  .topbar{row-gap:3px;}
+}
+/* touch devices: bigger sticker handles */
+@media (max-width: 900px), (pointer: coarse){
+  .sticker-handle{width:calc(30px * var(--ik,1)); height:calc(30px * var(--ik,1)); border-width:calc(3.5px * var(--ik,1));}
+  .sticker-handle[data-h="nw"]{left:calc(-15px * var(--ik,1)); top:calc(-15px * var(--ik,1));}
+  .sticker-handle[data-h="ne"]{right:calc(-15px * var(--ik,1)); top:calc(-15px * var(--ik,1));}
+  .sticker-handle[data-h="sw"]{left:calc(-15px * var(--ik,1)); bottom:calc(-15px * var(--ik,1));}
+  .sticker-handle[data-h="se"]{right:calc(-15px * var(--ik,1)); bottom:calc(-15px * var(--ik,1));}
+  .sticker-handle.rot{width:calc(32px * var(--ik,1)); height:calc(32px * var(--ik,1)); margin-left:calc(-16px * var(--ik,1)); top:calc(-58px * var(--ik,1)); font-size:calc(17px * var(--ik,1));}
+}
+
 </style>
 </head>
 <body>
@@ -707,14 +813,17 @@ body.ov-open .overview{display:block;}
       <span class="page-count" id="pageCount">01 / 13</span>
     </div>
     <div class="tools" id="tools">
-      <button type="button" class="btn" id="overviewBtn" title="13장 전체 보기"><span class="ico">▦</span><span class="lbl">전체보기</span></button>
-      <button type="button" class="btn" id="previewBtn" title="편집 / 미리보기"><span class="ico">👁</span><span class="lbl">미리보기</span></button>
+      <button type="button" class="btn" id="overviewBtn" title="13장 전체 보기"><span class="ico">▦</span><span class="lbl">전체</span></button>
+      <button type="button" class="btn" id="previewBtn" title="편집 / 미리보기"><span class="ico">👁</span><span class="lbl">미리보기</span><span class="lbl-s">미리</span></button>
+      <button type="button" class="btn" id="stickerBtn" title="자유 스티커 (누끼 PNG · WebP · SVG)"><span class="ico">🎀</span><span class="lbl">스티커</span></button>
       <button type="button" class="btn" id="themeBtn" title="테마 색상"><span class="ico">🎨</span><span class="lbl">테마</span></button>
-      <button type="button" class="btn" id="fontBtn" title="글씨체 설정"><span class="ico" style="font-family:Georgia,serif;font-weight:900;">Aa</span><span class="lbl">글씨체</span></button>
+      <button type="button" class="btn" id="fontBtn" title="글씨체 설정"><span class="ico" style="font-family:Georgia,serif;font-weight:900;">Aa</span><span class="lbl">글씨체</span><span class="lbl-s">글씨</span></button>
       <button type="button" class="btn" id="saveBtn" title="JSON 저장 · 불러오기"><span class="ico">💾</span><span class="lbl">저장</span></button>
       <button type="button" class="btn" id="pngBtn" title="현재 장 PNG 저장"><span class="ico">🖼</span><span class="lbl">PNG</span></button>
-      <button type="button" class="btn" id="printBtn" title="전체 PDF · 인쇄"><span class="ico">🖨</span><span class="lbl">PDF·인쇄</span></button>
+      <button type="button" class="btn" id="pdfBtn" title="13장 전체 PDF 파일 저장 (2027-visionboard.pdf)"><span class="ico">📄</span><span class="lbl">PDF 저장</span><span class="lbl-s">PDF</span></button>
+      <button type="button" class="btn" id="printBtn" title="인쇄 (A4 세로 13쪽)"><span class="ico">🖨</span><span class="lbl">인쇄</span></button>
       <button type="button" class="btn ghost" id="resetBtn" title="처음 템플릿으로 초기화"><span class="ico">↺</span><span class="lbl">초기화</span></button>
+      <button type="button" class="btn" id="moreBtn" title="더보기 (전체보기 · 저장 · PNG · 인쇄 · 초기화)"><span class="ico">⋯</span><span class="lbl">더보기</span></button>
       <span class="save-state" id="saveState">저장됨 ✓</span>
     </div>
   </header>
@@ -2027,6 +2136,51 @@ body.ov-open .overview{display:block;}
   </div>
 </aside>
 
+<!-- 스티커 드로어 -->
+<aside class="drawer" id="stickerDrawer" aria-hidden="true">
+  <div class="drawer-head"><h2>🎀 자유 스티커</h2><button type="button" class="drawer-close" data-close="stickerDrawer">✕</button></div>
+  <div class="drawer-body">
+    <section>
+      <h3>스티커 올리기</h3>
+      <p class="hint">배경을 지운 <b>누끼 PNG · WebP · SVG</b> 파일을 올려 보세요. 여러 개를 한 번에 올려도 돼요. 올린 스티커는 이 브라우저(IndexedDB)에 저장돼요.</p>
+      <label class="btn wide primary file-btn" style="margin-top:6px;">＋ 스티커 파일 고르기<input type="file" id="stickerFile" accept="image/png,image/webp,image/svg+xml,image/*" multiple hidden></label>
+    </section>
+    <section>
+      <h3>스티커 보관함 <span class="hint" style="font-weight:700;">— 누르면 현재 장에 붙어요</span></h3>
+      <div class="sticker-lib" id="stickerLib"></div>
+    </section>
+    <section>
+      <h3>이 장에 붙은 스티커</h3>
+      <div class="sticker-page-list" id="stickerPageList"></div>
+    </section>
+    <p class="hint">페이지 위에서 스티커를 <b>끌어서 이동</b>, 모서리 핸들로 <b>크기 조절</b>, 위쪽 ↻ 핸들로 <b>회전</b>할 수 있어요. 미리보기 · PNG · PDF · 인쇄에서는 편집 테두리 없이 스티커만 깔끔하게 나와요.</p>
+  </div>
+</aside>
+
+<!-- 모바일 더보기 드로어 -->
+<aside class="drawer" id="moreDrawer" aria-hidden="true">
+  <div class="drawer-head"><h2>⋯ 더보기</h2><button type="button" class="drawer-close" data-close="moreDrawer">✕</button></div>
+  <div class="drawer-body">
+    <section>
+      <h3>내보내기 · 보기</h3>
+      <div class="more-grid">
+        <button type="button" class="btn wide" data-more="overview">▦ 13장 전체 보기</button>
+        <button type="button" class="btn wide" data-more="png">🖼 현재 장 PNG 저장</button>
+        <button type="button" class="btn wide" data-more="print">🖨 인쇄 (A4 세로 13쪽)</button>
+      </div>
+    </section>
+    <section>
+      <h3>저장 · 백업</h3>
+      <button type="button" class="btn wide" data-more="save">💾 JSON 내보내기 · 불러오기</button>
+    </section>
+    <section>
+      <h3>처음부터</h3>
+      <button type="button" class="btn wide ghost" data-more="reset">↺ 처음 템플릿으로 초기화</button>
+    </section>
+    <p class="hint">PC 화면에서는 이 버튼들이 상단 툴바에 모두 보여요.</p>
+  </div>
+</aside>
+
 <!-- 저장 드로어 -->
 <aside class="drawer" id="saveDrawer" aria-hidden="true">
   <div class="drawer-head"><h2>💾 저장 · 불러오기</h2><button type="button" class="drawer-close" data-close="saveDrawer">✕</button></div>
@@ -2044,7 +2198,7 @@ body.ov-open .overview{display:block;}
     </section>
     <section>
       <h3>내보내기 팁</h3>
-      <p class="hint">현재 장은 상단 <b>🖼 PNG</b>로 이미지 저장, 13장 전체는 <b>🖨 PDF·인쇄</b>에서 “PDF로 저장”을 고르면 A4 세로 13장으로 저장돼요.</p>
+      <p class="hint">현재 장은 상단 <b>🖼 PNG</b>로 이미지 저장, 13장 전체는 <b>📄 PDF 저장</b>을 누르면 <b>2027-visionboard.pdf</b>(A4 세로 13장) 파일로 바로 다운로드돼요. 종이로 뽑을 때는 <b>🖨 인쇄</b>를 쓰세요.</p>
     </section>
   </div>
 </aside>
@@ -2091,6 +2245,18 @@ body.ov-open .overview{display:block;}
   </div>
 </div>
 
+<!-- PDF 저장 진행 모달 -->
+<div class="modal" id="pdfModal" role="dialog" aria-modal="true" aria-label="PDF 저장 중">
+  <div class="modal-card">
+    <div class="modal-head"><b>📄 PDF 저장</b></div>
+    <div class="modal-body">
+      <div class="pdfstep" id="pdfStep">준비 중…</div>
+      <div class="pdfbar"><i id="pdfBar"></i></div>
+      <p class="hint">13장을 차례대로 고해상도로 담아 <b>2027-visionboard.pdf</b>(A4 세로 13쪽)로 저장하고 있어요. 잠시만 기다려 주세요 — 창을 닫지 마세요.</p>
+    </div>
+  </div>
+</div>
+
 <!-- 확인 모달 -->
 <div class="modal" id="confirmModal" role="dialog" aria-modal="true">
   <div class="modal-card">
@@ -2103,6 +2269,22 @@ body.ov-open .overview{display:block;}
       </div>
     </div>
   </div>
+</div>
+
+<!-- 스티커 편집 바 -->
+<div class="sbar" id="stickerBar" hidden>
+  <span class="sg" id="sbarLabel">스티커</span>
+  <button type="button" data-sact="smaller" title="작게"><span class="bl">− 크기</span><span class="bs">−</span></button>
+  <button type="button" data-sact="bigger" title="크게"><span class="bl">＋ 크기</span><span class="bs">＋</span></button>
+  <span class="tb-sep"></span>
+  <button type="button" data-sact="rotL" title="왼쪽으로 15° 회전"><span class="bl">↺ 15°</span><span class="bs">↺</span></button>
+  <button type="button" data-sact="rotR" title="오른쪽으로 15° 회전"><span class="bl">↻ 15°</span><span class="bs">↻</span></button>
+  <span class="tb-sep"></span>
+  <button type="button" data-sact="back" title="맨 뒤로 보내기"><span class="bl">▼ 뒤로</span><span class="bs">▼</span></button>
+  <button type="button" data-sact="front" title="맨 앞으로 가져오기"><span class="bl">▲ 앞으로</span><span class="bs">▲</span></button>
+  <button type="button" data-sact="dup" title="복제"><span class="bl">⧉ 복제</span><span class="bs">⧉</span></button>
+  <button type="button" class="danger" data-sact="del" title="삭제"><span class="bl">✕ 삭제</span><span class="bs">✕</span></button>
+  <button type="button" class="primary" data-sact="done" title="선택 해제">완료</button>
 </div>
 
 <!-- 글자 편집 플로팅 툴바 -->
@@ -2193,6 +2375,12 @@ var ready = false;
 var preview = false;
 var mobileZoom = false;
 var IMGS = {};      // slotId -> { blob, url, zoom, x, y }
+var STICKERS = {};  // lid -> { blob, url, name, w, h }  (free stickers library, IndexedDB)
+var selSticker = null;   // selected sticker placement object
+var stDrag = null;       // active pointer drag state
+var currentK = 1;        // current canvas scale
+var pdfBusy = false;
+var noSaveOnUnload = false;
 var MYFONTS = {};   // name -> { buf, fileName }
 var pendingSlot = null;
 var slotSheetId = null;
@@ -2206,11 +2394,12 @@ var lastSwipeAt = 0;
 /* ---------- indexedDB helpers ---------- */
 function openDB(){
   return new Promise(function(res, rej){
-    var r = indexedDB.open('visionboard2027', 1);
+    var r = indexedDB.open('visionboard2027', 2);
     r.onupgradeneeded = function(e){
       var d = e.target.result;
       if (!d.objectStoreNames.contains('images')) d.createObjectStore('images');
       if (!d.objectStoreNames.contains('fonts')) d.createObjectStore('fonts');
+      if (!d.objectStoreNames.contains('stickers')) d.createObjectStore('stickers');
       if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
     };
     r.onsuccess = function(){ res(r.result); };
@@ -2302,9 +2491,12 @@ function syncAllInputAttrs(root){
   (root || document).querySelectorAll('#pageFrame input').forEach(syncInputAttr);
 }
 function serializePin(pageEl){
-  var pin = pageEl.querySelector('.pinner');
-  var clone = pin.cloneNode(true);
-  clone.querySelectorAll('.slot-tools').forEach(function(el){ el.remove(); });
+  /* pages with a .pinner (02~12) store the pinner; full-bleed pages (01 cover, 13 epilogue) store the whole page content */
+  var host = pageEl.querySelector('.pinner');
+  var clone;
+  if (host) clone = host.cloneNode(true);
+  else { clone = pageEl.cloneNode(true); clone.removeAttribute('id'); clone.classList.remove('active', 'has-photo'); }
+  clone.querySelectorAll('.slot-tools, .sticker-layer').forEach(function(el){ el.remove(); });
   clone.querySelectorAll('.slot img').forEach(function(img){ img.removeAttribute('src'); img.removeAttribute('style'); img.removeAttribute('alt'); });
   clone.querySelectorAll('[contenteditable]').forEach(function(el){ el.removeAttribute('contenteditable'); });
   clone.querySelectorAll('.slot').forEach(function(s){ s.classList.remove('tools-open', 'adjusting'); });
@@ -2320,7 +2512,7 @@ function collectPages(){
   return pages;
 }
 function buildStateObj(){
-  return { v: APP_V, theme: ST.theme, colors: ST.colors, titleFont: ST.titleFont, bodyFont: ST.bodyFont, current: cur, pages: collectPages() };
+  return { v: APP_V, theme: ST.theme, colors: ST.colors, titleFont: ST.titleFont, bodyFont: ST.bodyFont, current: cur, pages: collectPages(), stickers: ST.stickers || {} };
 }
 function saveStateNow(){
   if (!ready) return;
@@ -2367,7 +2559,8 @@ function clonePageForPreview(n){
   c.removeAttribute('style');
   c.querySelectorAll('[id]').forEach(function(el){ el.removeAttribute('id'); });
   c.querySelectorAll('[contenteditable]').forEach(function(el){ el.removeAttribute('contenteditable'); });
-  c.querySelectorAll('.slot-tools').forEach(function(el){ el.remove(); });
+  c.querySelectorAll('.slot-tools, .sticker-handle').forEach(function(el){ el.remove(); });
+  c.querySelectorAll('.sticker.selected').forEach(function(el){ el.classList.remove('selected'); });
   return c;
 }
 
@@ -2378,10 +2571,12 @@ function scaleStage(){
   var k = Math.min((Wv - 28) / W, (Hv - 28) / H);
   if (!isFinite(k) || k <= 0) k = 0.3;
   var kk = k * (mobileZoom ? 1.7 : 1);
+  currentK = kk;
   var box = $('pageBox'), frame = $('pageFrame');
   box.style.width = (W * kk) + 'px';
   box.style.height = (H * kk) + 'px';
   frame.style.transform = 'scale(' + kk + ')';
+  frame.style.setProperty('--ik', (1 / kk).toFixed(3));
 }
 
 /* ---------- thumbnails ---------- */
@@ -2449,6 +2644,7 @@ function go(n, silent){
     try { chips.scrollTo({ left: Math.max(0, left), behavior: 'smooth' }); } catch(e){ chips.scrollLeft = Math.max(0, left); }
   }
   if (document.body.classList.contains('ov-open')) closeOverview();
+  if (selSticker){ var sp = findStickerPage(selSticker); if (sp !== n) selectSticker(null); }
   hideFtool(); hidePops();
   if (!silent && ready){ ST.current = n; scheduleSave(); }
   try { $('stage').scrollTo(0, 0); } catch(e){}
@@ -2508,6 +2704,7 @@ function openDrawer(id){
   if (id === 'saveDrawer') updateSaveMeta();
   if (id === 'fontDrawer') renderFontLists();
   if (id === 'themeDrawer') renderPresets();
+  if (id === 'stickerDrawer') renderStickerDrawer();
 }
 function closeDrawers(){
   document.querySelectorAll('.drawer.open').forEach(function(d){ d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); });
@@ -2951,9 +3148,14 @@ async function exportJSON(){
       var im = IMGS[id];
       images[id] = { dataUrl: await blobToDataURL(im.blob), zoom: im.zoom || 1, x: im.x || 0, y: im.y || 0 };
     }
+    var stickers = {};
+    for (var lid in STICKERS){
+      var sk = STICKERS[lid];
+      stickers[lid] = { dataUrl: await blobToDataURL(sk.blob), name: sk.name || 'sticker', w: sk.w || 300, h: sk.h || 300 };
+    }
     var fonts = {};
     Object.keys(MYFONTS).forEach(function(n){ fonts[n] = { fileName: MYFONTS[n].fileName || n, dataB64: abToB64(MYFONTS[n].buf) }; });
-    var data = { app: 'visionboard-2027', v: APP_V, exportedAt: new Date().toISOString(), state: buildStateObj(), images: images, fonts: fonts };
+    var data = { app: 'visionboard-2027', v: APP_V, exportedAt: new Date().toISOString(), state: buildStateObj(), images: images, stickers: stickers, fonts: fonts };
     downloadBlob(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'visionboard-2027_' + dateStamp() + '.json');
     toast('JSON 파일로 저장했어요 ✓');
   } catch(err){ console.warn(err); toast('JSON 내보내기에 실패했어요'); }
@@ -2965,17 +3167,24 @@ async function importJSONFile(file){
     if (!data || data.app !== 'visionboard-2027' || !data.state) throw new Error('format');
     var ok = await askConfirm('JSON 불러오기', '지금 편집 중인 내용과 사진·폰트를 이 JSON 파일로 덮어쓸까요?', '불러오기');
     if (!ok) return;
-    await idbClear('images'); await idbClear('fonts'); await idbClear('kv');
+    await idbClear('images'); await idbClear('fonts'); await idbClear('stickers'); await idbClear('kv');
     var imgs = data.images || {};
     for (var id in imgs){
       var blob = await dataURLToBlob(imgs[id].dataUrl);
       await idbSet('images', id, { blob: blob, zoom: imgs[id].zoom || 1, x: imgs[id].x || 0, y: imgs[id].y || 0 });
     }
+    var stk = data.stickers || {};
+    for (var lid in stk){
+      var sblob = await dataURLToBlob(stk[lid].dataUrl);
+      await idbSet('stickers', lid, { blob: sblob, name: stk[lid].name || 'sticker', w: stk[lid].w || 300, h: stk[lid].h || 300 });
+    }
     var fts = data.fonts || {};
     for (var name in fts) await idbSet('fonts', name, { buf: b64ToAb(fts[name].dataB64), fileName: fts[name].fileName || name });
     var st = data.state;
+    if (!st.stickers) st.stickers = {};
     localStorage.setItem(LS_KEY, JSON.stringify(st));
     await idbSet('kv', 'state', st);
+    noSaveOnUnload = true;
     toast('불러오는 중… 잠시만요');
     setTimeout(function(){ location.reload(); }, 300);
   } catch(err){
@@ -3009,7 +3218,8 @@ async function exportPNG(n){
   clone.removeAttribute('id');
   clone.classList.add('active');
   clone.style.display = 'block';
-  clone.querySelectorAll('.slot-tools').forEach(function(e){ e.remove(); });
+  clone.querySelectorAll('.slot-tools, .sticker-handle').forEach(function(e){ e.remove(); });
+  clone.querySelectorAll('.sticker.selected').forEach(function(e){ e.classList.remove('selected'); });
   clone.querySelectorAll('[contenteditable]').forEach(function(e){ e.removeAttribute('contenteditable'); });
   clone.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
   holder.appendChild(clone);
@@ -3045,7 +3255,8 @@ function buildPrintRoot(){
     var clone = document.getElementById(PID[n]).cloneNode(true);
     clone.removeAttribute('id');
     clone.classList.add('active');
-    clone.querySelectorAll('.slot-tools').forEach(function(e){ e.remove(); });
+    clone.querySelectorAll('.slot-tools, .sticker-handle').forEach(function(e){ e.remove(); });
+    clone.querySelectorAll('.sticker.selected').forEach(function(e){ e.classList.remove('selected'); });
     clone.querySelectorAll('[contenteditable]').forEach(function(e){ e.removeAttribute('contenteditable'); });
     clone.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
     sheet.appendChild(clone);
@@ -3058,12 +3269,329 @@ function setPreview(on){
   preview = !!on;
   if (preview && document.activeElement && document.activeElement.blur) document.activeElement.blur();
   document.body.classList.toggle('preview', preview);
+  if (preview) selectSticker(null);
+  updateStickerBar();
   var btn = $('previewBtn');
   btn.classList.toggle('on', preview);
   var lbl = btn.querySelector('.lbl'); if (lbl) lbl.textContent = preview ? '편집하기' : '미리보기';
   hideFtool();
   setupEditable();
   toast(preview ? '미리보기 모드 — 편집 도구를 잠시 숨겼어요' : '편집 모드로 돌아왔어요');
+}
+
+/* ==========================================================
+   FREE STICKERS (transparent PNG / WebP / SVG)
+   ========================================================== */
+function stickersOf(n){
+  if (!ST.stickers) ST.stickers = {};
+  if (!ST.stickers[n]) ST.stickers[n] = [];
+  return ST.stickers[n];
+}
+function findStickerPage(pl){
+  if (!pl || !ST.stickers) return null;
+  for (var p = 1; p <= 13; p++){
+    var arr = ST.stickers[p];
+    if (arr && arr.indexOf(pl) >= 0) return p;
+  }
+  return null;
+}
+function ensureStickerLayer(pageEl){
+  var l = pageEl.querySelector(':scope > .sticker-layer');
+  if (!l){ l = document.createElement('div'); l.className = 'sticker-layer'; pageEl.appendChild(l); }
+  return l;
+}
+function stickerElHTML(pl){
+  var lib = STICKERS[pl.lid];
+  return '<div class="sticker-frame"></div>' +
+    '<img alt="" draggable="false" src="' + (lib && lib.url ? lib.url : '') + '">' +
+    '<span class="sticker-handle" data-h="nw"></span><span class="sticker-handle" data-h="ne"></span>' +
+    '<span class="sticker-handle" data-h="sw"></span><span class="sticker-handle" data-h="se"></span>' +
+    '<span class="sticker-handle rot" data-h="rot">↻</span>';
+}
+function applyStickerStyle(el, pl){
+  el.style.left = pl.x + 'px'; el.style.top = pl.y + 'px';
+  el.style.width = pl.w + 'px'; el.style.height = pl.h + 'px';
+  el.style.transform = 'rotate(' + (pl.rot || 0) + 'deg)';
+}
+function renderStickers(n){
+  var pageEl = document.getElementById(PID[n]); if (!pageEl) return;
+  var layer = ensureStickerLayer(pageEl);
+  layer.innerHTML = '';
+  stickersOf(n).forEach(function(pl, idx){
+    var d = document.createElement('div');
+    d.className = 'sticker' + (pl === selSticker ? ' selected' : '');
+    d.dataset.idx = idx; d.dataset.lid = pl.lid;
+    applyStickerStyle(d, pl);
+    d.innerHTML = stickerElHTML(pl);
+    layer.appendChild(d);
+  });
+}
+function renderAllStickers(){
+  for (var n = 1; n <= 13; n++) renderStickers(n);
+  updateStickerBar();
+}
+function findStickerEl(pl){
+  if (!pl) return null;
+  var p = findStickerPage(pl); if (!p) return null;
+  var pageEl = document.getElementById(PID[p]);
+  var layer = pageEl.querySelector(':scope > .sticker-layer');
+  if (!layer) return null;
+  var idx = stickersOf(p).indexOf(pl);
+  return layer.children[idx] || null;
+}
+function selectSticker(pl){
+  if (selSticker === pl){ updateStickerBar(); return; }
+  var old = findStickerEl(selSticker);
+  if (old) old.classList.remove('selected');
+  selSticker = pl || null;
+  if (selSticker){
+    hideFtool();
+    var el = findStickerEl(selSticker);
+    if (el) el.classList.add('selected');
+  }
+  updateStickerBar();
+}
+function updateStickerBar(){
+  var bar = $('stickerBar'); if (!bar) return;
+  var show = !!selSticker && !preview;
+  bar.hidden = !show;
+  if (show){
+    var p = findStickerPage(selSticker);
+    var arr = p ? stickersOf(p) : [];
+    var i = arr.indexOf(selSticker);
+    var lbl = $('sbarLabel');
+    if (lbl) lbl.textContent = '스티커 ' + (i + 1) + '/' + arr.length;
+  }
+}
+function addStickerToPage(lid, pageN){
+  var lib = STICKERS[lid]; if (!lib) return null;
+  var n = pageN || cur;
+  var arr = stickersOf(n);
+  var maxW = 250, maxH = 250;
+  var sc = Math.min(1, maxW / (lib.w || 300), maxH / (lib.h || 300));
+  var w = Math.max(40, Math.round(lib.w * sc)), h = Math.max(40, Math.round(lib.h * sc));
+  var off = (arr.length % 6) * 20;
+  var pl = { lid: lid, x: Math.round((W - w) / 2 - 60 + off), y: Math.round((H - h) / 2 - 60 + off), w: w, h: h, rot: 0 };
+  arr.push(pl);
+  renderStickers(n);
+  selectSticker(pl);
+  scheduleSave();
+  return pl;
+}
+function deleteStickerPlacement(pl){
+  var p = findStickerPage(pl); if (!p) return;
+  var arr = stickersOf(p); var i = arr.indexOf(pl);
+  if (i >= 0) arr.splice(i, 1);
+  if (selSticker === pl) selSticker = null;
+  renderStickers(p);
+  updateStickerBar();
+  scheduleSave();
+}
+function duplicateSticker(pl){
+  var p = findStickerPage(pl); if (!p) return;
+  var arr = stickersOf(p);
+  var copy = { lid: pl.lid, x: Math.min(W - 40, pl.x + 34), y: Math.min(H - 40, pl.y + 34), w: pl.w, h: pl.h, rot: pl.rot || 0 };
+  arr.push(copy);
+  renderStickers(p);
+  selectSticker(copy);
+  scheduleSave();
+}
+function moveStickerLayer(pl, toFront){
+  var p = findStickerPage(pl); if (!p) return;
+  var arr = stickersOf(p); var i = arr.indexOf(pl);
+  if (i < 0) return;
+  arr.splice(i, 1);
+  if (toFront) arr.push(pl); else arr.unshift(pl);
+  renderStickers(p);
+  var el = findStickerEl(pl); if (el) el.classList.add('selected');
+  updateStickerBar();
+  scheduleSave();
+}
+function scaleSticker(pl, factor){
+  var p = findStickerPage(pl); if (!p) return;
+  var w = Math.max(36, Math.min(980, pl.w * factor));
+  var h = w * (pl.h / pl.w);
+  var cx = pl.x + pl.w / 2, cy = pl.y + pl.h / 2;
+  pl.w = Math.round(w); pl.h = Math.round(h);
+  pl.x = Math.round(cx - pl.w / 2); pl.y = Math.round(cy - pl.h / 2);
+  var el = findStickerEl(pl); if (el) applyStickerStyle(el, pl);
+  updateStickerBar(); scheduleSave();
+}
+function rotateSticker(pl, delta){
+  var r = (pl.rot || 0) + delta;
+  while (r > 180) r -= 360; while (r < -180) r += 360;
+  pl.rot = Math.round(r);
+  var el = findStickerEl(pl); if (el) applyStickerStyle(el, pl);
+  scheduleSave();
+}
+function deleteStickerFromLibrary(lid){
+  var s = STICKERS[lid]; if (!s) return;
+  try { URL.revokeObjectURL(s.url); } catch(e){}
+  delete STICKERS[lid];
+  idbDel('stickers', lid).catch(function(){});
+  for (var p = 1; p <= 13; p++){
+    var arr = (ST.stickers && ST.stickers[p]) || [];
+    for (var i = arr.length - 1; i >= 0; i--){ if (arr[i].lid === lid){ if (selSticker === arr[i]) selSticker = null; arr.splice(i, 1); } }
+  }
+  renderAllStickers();
+  renderStickerDrawer();
+  scheduleSave();
+  toast('스티커를 보관함에서 삭제했어요');
+}
+function renderStickerDrawer(){
+  var lib = $('stickerLib'), plist = $('stickerPageList');
+  if (lib){
+    var lids = Object.keys(STICKERS);
+    lib.innerHTML = lids.length ? lids.map(function(lid){
+      var st = STICKERS[lid];
+      return '<div class="sl-item" data-lid="' + lid + '" role="button" tabindex="0" title="현재 장에 붙이기">' +
+        '<button type="button" class="sl-del" data-lid-del="' + lid + '" title="보관함에서 삭제">✕</button>' +
+        '<div class="sl-thumb"><img src="' + st.url + '" alt=""></div>' +
+        '<div class="sl-name">' + escHtml(st.name) + '</div></div>';
+    }).join('') : '<p class="hint">아직 올린 스티커가 없어요. 위 버튼으로 누끼 딴 PNG를 올려 보세요.</p>';
+  }
+  if (plist){
+    var arr = stickersOf(cur);
+    plist.innerHTML = arr.length ? arr.map(function(st, i){
+      var lib2 = STICKERS[st.lid];
+      return '<div class="spl-item" data-spl="' + i + '"><img src="' + (lib2 ? lib2.url : '') + '" alt="">' +
+        '<span>' + (lib2 ? escHtml(lib2.name) : '') + ' <small style="color:#8a847d;font-weight:700;">' + st.w + '×' + st.h + ' · ' + (st.rot || 0) + '°</small></span>' +
+        '<span class="sp-btns"><button type="button" data-spl-act="front" title="맨 앞으로">▲</button><button type="button" data-spl-act="back" title="맨 뒤로">▼</button><button type="button" data-spl-act="del" title="삭제">✕</button></span></div>';
+    }).join('') : '<p class="hint">이 장에 붙은 스티커가 없어요.</p>';
+  }
+}
+function loadImageEl(src){
+  return new Promise(function(res, rej){
+    var img = new Image();
+    img.onload = function(){ res(img); };
+    img.onerror = function(){ rej(new Error('image decode failed')); };
+    img.src = src;
+  });
+}
+async function prepareSticker(file){
+  var type = file.type || '';
+  var name = (file.name || 'sticker').replace(/\.[^.]+$/, '').slice(0, 22) || 'sticker';
+  var isSvg = /svg/.test(type) || /\.svg$/i.test(file.name || '');
+  if (isSvg){
+    if (file.size > 3 * 1024 * 1024) throw new Error('svg too large');
+    var text = await file.text();
+    var sblob = new Blob([text], { type: 'image/svg+xml' });
+    var surl = URL.createObjectURL(sblob);
+    try {
+      var simg = await loadImageEl(surl);
+      var sw = simg.naturalWidth || 300, sh = simg.naturalHeight || 300;
+      return { blob: sblob, name: name, w: sw, h: sh };
+    } finally { try { URL.revokeObjectURL(surl); } catch(e){} }
+  }
+  if (!/^image\//.test(type)) throw new Error('not an image');
+  var url = URL.createObjectURL(file);
+  try {
+    var img = await loadImageEl(url);
+    var w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h) throw new Error('empty image');
+    var MAXD = 900;
+    if (Math.max(w, h) <= MAXD && file.size <= 900 * 1024){
+      return { blob: file, name: name, w: w, h: h };
+    }
+    var sc = Math.min(1, MAXD / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+    var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    var ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, cw, ch);           /* keep transparency */
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, cw, ch);
+    var outBlob = await new Promise(function(res){ c.toBlob(function(b){ res(b); }, 'image/png'); });
+    if (!outBlob) throw new Error('toBlob failed');
+    return { blob: outBlob, name: name, w: cw, h: ch };
+  } finally { try { URL.revokeObjectURL(url); } catch(e){} }
+}
+async function handleStickerFiles(files){
+  if (!files || !files.length) return;
+  var added = 0;
+  for (var i = 0; i < files.length; i++){
+    try {
+      var rec = await prepareSticker(files[i]);
+      var lid = 'st_' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
+      STICKERS[lid] = { blob: rec.blob, url: URL.createObjectURL(rec.blob), name: rec.name, w: rec.w, h: rec.h };
+      await idbSet('stickers', lid, { blob: rec.blob, name: rec.name, w: rec.w, h: rec.h });
+      addStickerToPage(lid, cur);
+      added++;
+    } catch(err){ console.warn('sticker failed:', err); }
+  }
+  renderStickerDrawer();
+  if (added){
+    closeDrawers();
+    toast(added + '개 스티커를 붙였어요 ✨ 끌어서 옮기고 모서리로 크기를 조절하세요', 2600);
+  } else {
+    toast('스티커를 읽지 못했어요. PNG · WebP · SVG 파일인지 확인해 주세요.', 2600);
+  }
+}
+
+/* ---------- PDF export (jsPDF + html2canvas) ---------- */
+function setPdfProgress(frac, text){
+  var b = $('pdfBar'), s2 = $('pdfStep');
+  if (b) b.style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%';
+  if (s2) s2.textContent = text || '';
+}
+async function exportPDF(){
+  if (pdfBusy) return;
+  if (typeof window.html2canvas !== 'function' || !window.jspdf || !window.jspdf.jsPDF){
+    toast('PDF 저장 도구를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.', 2400);
+    return;
+  }
+  pdfBusy = true;
+  selectSticker(null); hideFtool(); closeDrawers();
+  openModal('pdfModal');
+  setPdfProgress(0, '준비 중…');
+  var holder = document.createElement('div');
+  holder.className = 'export-holder';
+  document.body.appendChild(holder);
+  try {
+    await (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve());
+    var JsPDF = window.jspdf.jsPDF;
+    var pdf = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+    pdf.setProperties({ title: '2027 VISION BOARD', subject: '2027 비전보드 13장', creator: '2027 VISION BOARD' });
+    var PW = 210, PH = 297, IH = PW * H / W, TOP = (PH - IH) / 2;
+    var isMob = window.innerWidth <= 900 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+    var PDF_SCALE = isMob ? 1.5 : 2;
+    for (var n = 1; n <= 13; n++){
+      setPdfProgress((n - 1) / 13, n + ' / 13 · ' + PAGE_NAMES[n - 1] + ' 캡처 중…');
+      await new Promise(function(r){ setTimeout(r, 30); });
+      var pageEl = document.getElementById(PID[n]);
+      var clone = pageEl.cloneNode(true);
+      clone.removeAttribute('id'); clone.classList.add('active'); clone.style.display = 'block';
+      clone.querySelectorAll('.slot-tools, .sticker-handle').forEach(function(e){ e.remove(); });
+      clone.querySelectorAll('.sticker.selected').forEach(function(e){ e.classList.remove('selected'); });
+      clone.querySelectorAll('[contenteditable]').forEach(function(e){ e.removeAttribute('contenteditable'); });
+      clone.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+      holder.innerHTML = '';
+      holder.appendChild(clone);
+      var canvas;
+      try {
+        canvas = await window.html2canvas(clone, { width: W, height: H, scale: PDF_SCALE, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: W, windowHeight: H });
+      } catch(memErr){
+        console.warn('PDF capture retry at 1x:', memErr);
+        canvas = await window.html2canvas(clone, { width: W, height: H, scale: 1, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: W, windowHeight: H });
+      }
+      var imgData = canvas.toDataURL('image/jpeg', 0.92);
+      if (n > 1) pdf.addPage('a4', 'portrait');
+      pdf.addImage(imgData, 'JPEG', 0, TOP, PW, IH, undefined, 'FAST');
+      canvas.width = 0; canvas.height = 0;
+      setPdfProgress(n / 13, n + ' / 13 완료 · ' + PAGE_NAMES[n - 1]);
+      await new Promise(function(r){ setTimeout(r, 0); });
+    }
+    setPdfProgress(1, '13 / 13 완료 · PDF 파일을 저장하는 중…');
+    await new Promise(function(r){ setTimeout(r, 60); });
+    pdf.save('2027-visionboard.pdf');
+    closeModal('pdfModal');
+    toast('2027-visionboard.pdf · 13장 저장 완료 ✓', 2800);
+  } catch(err){
+    console.warn(err);
+    closeModal('pdfModal');
+    toast('PDF 저장에 실패했어요. 잠시 후 다시 시도해 주세요.', 2600);
+  }
+  holder.remove();
+  pdfBusy = false;
 }
 
 /* ---------- events ---------- */
@@ -3081,11 +3609,14 @@ function bindEvents(){
   $('fontBtn').addEventListener('click', function(){ openDrawer('fontDrawer'); });
   $('saveBtn').addEventListener('click', function(){ openDrawer('saveDrawer'); });
   $('pngBtn').addEventListener('click', function(){ exportPNG(cur); });
+  $('pdfBtn').addEventListener('click', exportPDF);
+  $('stickerBtn').addEventListener('click', function(){ renderStickerDrawer(); openDrawer('stickerDrawer'); });
   $('printBtn').addEventListener('click', function(){ buildPrintRoot(); setTimeout(function(){ window.print(); }, 60); });
   $('resetBtn').addEventListener('click', async function(){
     var ok = await askConfirm('처음 템플릿으로 초기화', '편집한 내용 · 올린 사진 · 업로드한 폰트가 모두 지워지고 처음 템플릿으로 돌아가요. 되돌릴 수 없어요.', '초기화');
     if (!ok) return;
-    try { localStorage.removeItem(LS_KEY); await idbClear('images'); await idbClear('fonts'); await idbClear('kv'); } catch(e){}
+    noSaveOnUnload = true;
+    try { localStorage.removeItem(LS_KEY); await idbClear('images'); await idbClear('fonts'); await idbClear('stickers'); await idbClear('kv'); } catch(e){}
     toast('처음 템플릿으로 돌아가는 중…');
     setTimeout(function(){ location.reload(); }, 250);
   });
@@ -3226,6 +3757,50 @@ function bindEvents(){
   });
   $('colorCustom').addEventListener('input', function(){ applyTextColor(this.value); });
 
+  /* stickers: upload, library, placement list, bar */
+  $('stickerFile').addEventListener('change', function(){
+    var files = Array.prototype.slice.call(this.files || []);
+    this.value = '';
+    handleStickerFiles(files);
+  });
+  $('stickerDrawer').addEventListener('click', function(e){
+    var del = e.target.closest('[data-lid-del]');
+    if (del){ e.stopPropagation(); deleteStickerFromLibrary(del.dataset.lidDel); return; }
+    var item = e.target.closest('.sl-item');
+    if (item){ addStickerToPage(item.dataset.lid, cur); closeDrawers(); toast('스티커를 붙였어요 — 끌어서 옮겨 보세요 ✨'); return; }
+    var actBtn = e.target.closest('[data-spl-act]');
+    if (actBtn){
+      var row = actBtn.closest('[data-spl]'); if (!row) return;
+      var arr = stickersOf(cur); var pl = arr[+row.dataset.spl]; if (!pl) return;
+      var act2 = actBtn.dataset.splAct;
+      if (act2 === 'del'){ pl = arr[+row.dataset.spl]; deleteStickerPlacement(pl); }
+      else if (act2 === 'front') moveStickerLayer(pl, true);
+      else if (act2 === 'back') moveStickerLayer(pl, false);
+      renderStickerDrawer();
+      return;
+    }
+    var prow = e.target.closest('.spl-item');
+    if (prow){
+      var arr2 = stickersOf(cur); var pl2 = arr2[+prow.dataset.spl];
+      if (pl2){ selectSticker(pl2); closeDrawers(); }
+      return;
+    }
+  });
+  $('stickerBar').addEventListener('mousedown', function(e){ if (e.target.closest('button')) e.preventDefault(); });
+  $('stickerBar').addEventListener('click', function(e){
+    var b = e.target.closest('[data-sact]'); if (!b || !selSticker) return;
+    var act = b.dataset.sact;
+    if (act === 'done'){ selectSticker(null); return; }
+    if (act === 'smaller') scaleSticker(selSticker, 0.88);
+    else if (act === 'bigger') scaleSticker(selSticker, 1.14);
+    else if (act === 'rotL') rotateSticker(selSticker, -15);
+    else if (act === 'rotR') rotateSticker(selSticker, 15);
+    else if (act === 'front') moveStickerLayer(selSticker, true);
+    else if (act === 'back') moveStickerLayer(selSticker, false);
+    else if (act === 'dup') duplicateSticker(selSticker);
+    else if (act === 'del') deleteStickerPlacement(selSticker);
+  });
+
   /* add buttons */
   $('wishAdd').addEventListener('click', addWishCard);
   $('bucketAdd').addEventListener('click', addBucketItem);
@@ -3234,7 +3809,7 @@ function bindEvents(){
   /* focus in / out for text toolbar */
   document.addEventListener('focusin', function(e){
     var ed = e.target.closest ? e.target.closest('.page .ed') : null;
-    if (ed && !preview){ activeEd = ed; showFtool(); }
+    if (ed && !preview){ if (selSticker) selectSticker(null); activeEd = ed; showFtool(); }
   });
   document.addEventListener('focusout', function(e){
     var lost = e.target;
@@ -3246,6 +3821,69 @@ function bindEvents(){
       }, 220);
     }
   });
+
+  /* page delegation: pointer drag / resize / rotate for stickers */
+  $('pageFrame').addEventListener('pointerdown', function(e){
+    if (preview) return;
+    var stEl = e.target.closest('.sticker');
+    if (!stEl){
+      if (selSticker) selectSticker(null);
+      return;
+    }
+    e.preventDefault();
+    var pageEl = stEl.closest('.page');
+    var pageN = parseInt(pageEl.dataset.page, 10);
+    var arr = stickersOf(pageN);
+    var pl = arr[+stEl.dataset.idx];
+    if (!pl) return;
+    selectSticker(pl);
+    var handle = e.target.closest('.sticker-handle');
+    stDrag = {
+      pl: pl, pageN: pageN, el: stEl, pid: e.pointerId,
+      mode: handle ? handle.dataset.h : 'move',
+      sx: e.clientX, sy: e.clientY,
+      orig: { x: pl.x, y: pl.y, w: pl.w, h: pl.h, rot: pl.rot || 0 }
+    };
+    try { stEl.setPointerCapture(e.pointerId); } catch(err){}
+  });
+  $('pageFrame').addEventListener('pointermove', function(e){
+    if (!stDrag || e.pointerId !== stDrag.pid) return;
+    var k = currentK || 1;
+    var pl = stDrag.pl, o = stDrag.orig;
+    if (stDrag.mode === 'move'){
+      var dx = (e.clientX - stDrag.sx) / k, dy = (e.clientY - stDrag.sy) / k;
+      pl.x = Math.round(Math.max(-pl.w * 0.5, Math.min(W - pl.w * 0.5, o.x + dx)));
+      pl.y = Math.round(Math.max(-pl.h * 0.5, Math.min(H - pl.h * 0.5, o.y + dy)));
+    } else if (stDrag.mode === 'rot'){
+      var pageEl = document.getElementById(PID[stDrag.pageN]);
+      var rect = pageEl.getBoundingClientRect();
+      var cx = rect.left + (o.x + o.w / 2) * k, cy = rect.top + (o.y + o.h / 2) * k;
+      var ang = Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI + 90;
+      while (ang > 180) ang -= 360; while (ang < -180) ang += 360;
+      pl.rot = Math.round(ang / 5) * 5;
+    } else {
+      var pageEl2 = document.getElementById(PID[stDrag.pageN]);
+      var rect2 = pageEl2.getBoundingClientRect();
+      var cx2 = rect2.left + (o.x + o.w / 2) * k, cy2 = rect2.top + (o.y + o.h / 2) * k;
+      var dist = Math.hypot(e.clientX - cx2, e.clientY - cy2) / k;
+      var halfDiag = Math.hypot(o.w / 2, o.h / 2) || 1;
+      var f = Math.max(0.1, Math.min(5, dist / halfDiag));
+      var nw = Math.max(36, Math.min(980, o.w * f));
+      pl.w = Math.round(nw); pl.h = Math.round(nw * (o.h / o.w));
+      pl.x = Math.round(o.x + o.w / 2 - pl.w / 2); pl.y = Math.round(o.y + o.h / 2 - pl.h / 2);
+    }
+    applyStickerStyle(stDrag.el, pl);
+  });
+  function endStickerDrag(e){
+    if (!stDrag) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== stDrag.pid) return;
+    try { stDrag.el.releasePointerCapture(stDrag.pid); } catch(err){}
+    stDrag = null;
+    scheduleSave();
+    updateStickerBar();
+  }
+  $('pageFrame').addEventListener('pointerup', endStickerDrag);
+  $('pageFrame').addEventListener('pointercancel', endStickerDrag);
 
   /* page delegation: clicks */
   $('pageFrame').addEventListener('click', function(e){
@@ -3367,11 +4005,13 @@ function bindEvents(){
     var t = e.target;
     var typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
     if (e.key === 'Escape'){
+      if (pdfBusy) return;
       hidePops(); closeDrawers();
       document.querySelectorAll('.modal.show').forEach(function(m){ closeModal(m.id); });
       if (document.body.classList.contains('ov-open')) closeOverview();
       if (activeEd && document.activeElement === activeEd){ activeEd.blur(); }
       else hideFtool();
+      if (selSticker) selectSticker(null);
       return;
     }
     if (typing) return;
@@ -3409,8 +4049,29 @@ function bindEvents(){
 
   /* before print / unload */
   window.addEventListener('beforeprint', buildPrintRoot);
-  window.addEventListener('beforeunload', function(){ if (ready){ try{ saveStateNow(); }catch(e){} } });
-  document.addEventListener('visibilitychange', function(){ if (document.hidden && ready){ try{ saveStateNow(); }catch(e){} } });
+  window.addEventListener('beforeunload', function(){ if (ready && !noSaveOnUnload){ try{ saveStateNow(); }catch(e){} } });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && ready && !noSaveOnUnload){ try{ saveStateNow(); }catch(e){} } });
+
+  /* thumbnails, mobile chips, overview cards → page navigation (everything outside #pageFrame) */
+  document.addEventListener('click', function(e){
+    var goEl = e.target.closest ? e.target.closest('[data-go]') : null;
+    if (!goEl) return;
+    if (goEl.closest('#pageFrame')) return;      /* handled by pageFrame click delegation */
+    e.preventDefault();
+    go(goEl.dataset.go);
+  });
+
+  /* mobile "더보기" drawer actions */
+  $('moreDrawer').addEventListener('click', function(e){
+    var b = e.target.closest('[data-more]'); if (!b) return;
+    var act = b.dataset.more;
+    if (act === 'overview'){ closeDrawers(); setTimeout(openOverview, 150); }
+    else if (act === 'png'){ closeDrawers(); setTimeout(function(){ exportPNG(cur); }, 150); }
+    else if (act === 'print'){ closeDrawers(); setTimeout(function(){ buildPrintRoot(); window.print(); }, 150); }
+    else if (act === 'save'){ closeDrawers(); setTimeout(function(){ openDrawer('saveDrawer'); }, 180); }
+    else if (act === 'reset'){ closeDrawers(); setTimeout(function(){ $('resetBtn').click(); }, 150); }
+  });
+  $('moreBtn').addEventListener('click', function(){ openDrawer('moreDrawer'); });
 
   /* click outside popovers closes them */
   document.addEventListener('click', function(e){
@@ -3444,6 +4105,7 @@ async function init(){
     ST.titleFont = saved.titleFont || ST.titleFont;
     ST.bodyFont = saved.bodyFont || ST.bodyFont;
     ST.pages = saved.pages || {};
+    ST.stickers = saved.stickers || {};
     ST.current = saved.current || 1;
   }
 
@@ -3456,8 +4118,11 @@ async function init(){
   /* restore pages */
   for (var n = 1; n <= 13; n++){
     if (ST.pages && ST.pages[n] != null){
-      var pin = document.querySelector('#' + PID[n] + ' .pinner');
+      var pageEl = document.getElementById(PID[n]);
+      if (!pageEl) continue;
+      var pin = pageEl.querySelector('.pinner');
       if (pin) pin.innerHTML = ST.pages[n];
+      else pageEl.innerHTML = ST.pages[n];
     }
   }
   setupEditable();
@@ -3483,6 +4148,19 @@ async function init(){
     } catch(e){ console.warn(e); }
   }
   renderAllSlots();
+
+  /* stickers library (IndexedDB) */
+  if (db){
+    try {
+      var stEntries = await idbEntries('stickers');
+      Object.keys(stEntries).forEach(function(lid){
+        var rec = stEntries[lid];
+        if (!rec || !rec.blob) return;
+        STICKERS[lid] = { blob: rec.blob, url: URL.createObjectURL(rec.blob), name: rec.name || 'sticker', w: rec.w || 300, h: rec.h || 300 };
+      });
+    } catch(e){ console.warn(e); }
+  }
+  renderAllStickers();
 
   /* nav + panels */
   buildNav();
