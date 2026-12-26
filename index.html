@@ -3237,11 +3237,12 @@ function bindEvents(){
     if (ed && !preview){ activeEd = ed; showFtool(); }
   });
   document.addEventListener('focusout', function(e){
-    if (activeEd && e.target === activeEd){
+    var lost = e.target;
+    if (activeEd && lost === activeEd){
       setTimeout(function(){
         var a = document.activeElement;
-        if (a && (a.closest('.ftool') || a.closest('.swatch-pop'))) return;
-        hideFtool(); activeEd = null;
+        if (a && (a === lost || a.closest('.ftool') || a.closest('.swatch-pop'))) return;
+        if (activeEd === lost){ hideFtool(); activeEd = null; }
       }, 220);
     }
   });
