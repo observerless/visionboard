@@ -3299,6 +3299,12 @@ function bindEvents(){
       return;
     }
 
+    /* text element click → make sure the format toolbar is showing */
+    if (!preview){
+      var clickEd = t.closest('.page .ed');
+      if (clickEd){ activeEd = clickEd; showFtool(); }
+    }
+
     /* calendar cell */
     var cell = t.closest('.cal-cell[data-date]');
     if (cell){ if (!preview) openCalModal(cell); return; }
@@ -3360,9 +3366,11 @@ function bindEvents(){
     var t = e.target;
     var typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
     if (e.key === 'Escape'){
-      hideFtool(); hidePops(); closeDrawers();
+      hidePops(); closeDrawers();
       document.querySelectorAll('.modal.show').forEach(function(m){ closeModal(m.id); });
       if (document.body.classList.contains('ov-open')) closeOverview();
+      if (activeEd && document.activeElement === activeEd){ activeEd.blur(); }
+      else hideFtool();
       return;
     }
     if (typing) return;
