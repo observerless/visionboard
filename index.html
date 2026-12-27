@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ff2e93">
 <title>2027 비전보드 — 나의 1년을 디자인하는 13장</title>
-<meta name="description" content="2027년 13장 비전보드 템플릿. 사진과 글씨체를 직접 올리고 편집해 나만의 1년을 디자인하세요.">
+<meta name="description" content="2027년 13장 비전보드. 내 아트워크 16컷 배경 + 기본 템플릿, 사진·글씨체·스티커 편집, 페이지 순서 바꾸기, PDF 저장까지.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff2e93'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%23fff'%3E27%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -809,6 +809,120 @@ body:not(.preview) .sticker.selected .sticker-handle.rot{display:flex;}
 .export-holder .wish-price, .export-holder .wish-brand, .export-holder .wish-name { box-sizing: border-box; }
 .export-holder .cell-in { box-sizing: border-box; }
 
+
+/* ==========================================================
+   ARTWORK MODE — 예린님 아트워크 16컷 (4:5 페이지 배경)
+   ========================================================== */
+.art-layer{position:absolute; inset:0; z-index:1; pointer-events:none;}
+.art-layer .art-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; display:block; user-select:none; -webkit-user-drag:none; -webkit-user-select:none;}
+body:not(.art-on) .art-layer{display:none !important;}
+body.art-on .page > *:not(.art-layer):not(.sticker-layer){display:none !important;}
+
+/* ---- editable memo card on top of the artwork ---- */
+.art-card{
+  position:absolute; left:60px; top:60px; width:420px; pointer-events:auto;
+  display:flex; flex-direction:column; gap:4px;
+  background:rgba(255,255,255,.94); border:3px solid #141414; border-radius:18px;
+  box-shadow:5px 5px 0 #141414; padding:10px 14px 14px 16px;
+  color:#141414; font-family:var(--f-body); line-height:1.38;
+}
+.art-card[data-style="1"]{
+  background:rgba(255,255,255,.66); box-shadow:4px 4px 0 rgba(20,20,20,.9);
+  -webkit-backdrop-filter:blur(6px) saturate(1.12); backdrop-filter:blur(6px) saturate(1.12);
+}
+.art-card[data-style="2"]{
+  background:transparent; border-color:transparent; box-shadow:none; padding:6px 10px 10px;
+}
+.art-card.is-hidden{display:none;}
+.art-card-head{display:flex; align-items:center; gap:6px; flex:0 0 auto; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;}
+.art-card-head:active{cursor:grabbing;}
+.art-card-grip{font-size:15px; font-weight:900; line-height:1; color:#7a746c; padding-right:2px; letter-spacing:-2px;}
+.art-card-tag{display:inline-flex; align-items:center; gap:5px; font-size:13px; font-weight:900; letter-spacing:.04em; color:#141414; background:#fff; border:2px solid #141414; border-radius:999px; padding:2px 11px 2px 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+.art-card-tag i{font-style:normal; font-family:'Black Han Sans',sans-serif; font-size:12px; background:#141414; color:#fff; border-radius:999px; padding:2px 7px; letter-spacing:.02em; flex:0 0 auto;}
+.art-card-tools{margin-left:auto; display:flex; gap:4px; flex:0 0 auto;}
+.ac-btn{width:30px; height:30px; border-radius:50%; border:2px solid #141414; background:#fff; font-size:13px; font-weight:900; line-height:1; padding:0; display:inline-flex; align-items:center; justify-content:center; box-shadow:1.5px 1.5px 0 #141414; flex:0 0 auto;}
+.ac-btn:hover{background:#fff3bf;}
+.ac-btn:active{transform:translate(1px,1px); box-shadow:none;}
+.art-card-body{font-size:27px; font-weight:800; line-height:1.42; outline:none; min-height:30px; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere; flex:1 1 auto;}
+.art-card[data-style="2"] .art-card-body{text-shadow:0 0 7px #fff, 0 0 3px #fff, 1px 1px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff;}
+.art-card[data-style="2"] .art-card-tag{background:rgba(255,255,255,.94);}
+.art-resize{position:absolute; right:-11px; bottom:-11px; width:30px; height:30px; border-radius:50%; background:var(--a2); border:2.5px solid #141414; box-shadow:2px 2px 0 #141414; cursor:ew-resize; touch-action:none; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; z-index:2;}
+.art-resize::after{content:'↔';}
+.art-card[data-style="2"] .art-resize{background:#fff;}
+.art-restore{position:absolute; left:60px; top:60px; pointer-events:auto; touch-action:none; display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 14px; border-radius:999px; border:2.5px dashed #141414; background:rgba(255,255,255,.92); font-size:15px; font-weight:900; color:#141414; box-shadow:2px 2px 0 rgba(20,20,20,.55);}
+.art-restore[hidden]{display:none;}
+body.preview .art-card-tools, body.preview .art-resize, body.preview .art-restore{display:none !important;}
+.thumb-view .art-card-tools, .ov-view .art-card-tools, .thumb-view .art-resize, .ov-view .art-resize,
+.thumb-view .art-restore, .ov-view .art-restore,
+.print-sheet .art-card-tools, .print-sheet .art-resize, .print-sheet .art-restore,
+.export-holder .art-card-tools, .export-holder .art-resize, .export-holder .art-restore{display:none !important;}
+
+/* ---- artwork drawer ---- */
+.art-mode-sw{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.am-btn{display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:10px 12px; background:#fff; border:2px solid #141414; border-radius:14px; box-shadow:2px 2px 0 #141414; text-align:left;}
+.am-btn .am-i{font-size:20px; line-height:1;}
+.am-btn b{font-size:14.5px; font-weight:900;}
+.am-btn small{font-size:11px; font-weight:700; color:#6a645d;}
+.am-btn:hover{background:#fff6cf;}
+.am-btn.sel{background:var(--a); color:#fff;}
+.am-btn.sel small{color:#ffe9f5;}
+.art-gallery{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:9px;}
+.art-item{position:relative; display:flex; flex-direction:column; gap:4px; padding:5px; min-width:0; background:#fff; border:2px solid #141414; border-radius:12px; box-shadow:2px 2px 0 #141414; cursor:pointer;}
+.art-item:hover{background:#fff6cf;}
+.art-item.sel{outline:3px solid var(--a); outline-offset:1px;}
+.art-thumb{display:block; width:100%; aspect-ratio:4/5; border-radius:8px; overflow:hidden; border:1.5px solid rgba(20,20,20,.25); background:#fff; pointer-events:none;}
+.art-thumb img{display:block; width:100%; height:100%; object-fit:cover;}
+.art-meta{display:flex; flex-direction:column; gap:0; min-width:0; pointer-events:none;}
+.art-meta b{font-size:11px; font-weight:800; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.art-meta span{font-size:10px; font-weight:700; color:#6a645d; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.art-onbadge{position:absolute; left:8px; top:8px; background:var(--a); color:#fff; border:2px solid #141414; border-radius:999px; font-size:10px; font-weight:900; padding:1px 7px; box-shadow:1.5px 1.5px 0 #141414; pointer-events:none;}
+.art-sbtn{position:absolute; right:-5px; top:-5px; width:27px; height:27px; border-radius:50%; border:2px solid #141414; background:var(--a2); color:#141414; font-size:16px; font-weight:900; line-height:1; padding:0; box-shadow:1.5px 1.5px 0 #141414; display:inline-flex; align-items:center; justify-content:center;}
+.art-sbtn:hover{background:#fff;}
+.art-gal-foot{display:flex; gap:8px; margin-top:8px;}
+.art-gal-foot .btn{flex:1;}
+.art-card-ctl{display:flex; flex-wrap:wrap; gap:6px; align-items:center;}
+.art-card-ctl .btn{height:34px; font-size:12.5px;}
+.art-style-sw{display:inline-flex; border:2px solid #141414; border-radius:11px; overflow:hidden; box-shadow:2px 2px 0 #141414; background:#fff;}
+.art-style-sw button{height:30px; padding:0 10px; border:none; border-right:2px solid #141414; background:#fff; font-size:12.5px; font-weight:800;}
+.art-style-sw button:last-child{border-right:none;}
+.art-style-sw button.sel{background:var(--a); color:#fff;}
+.sl-badge{position:absolute; left:-6px; top:-8px; background:var(--a4); color:#fff; border:2px solid #141414; border-radius:999px; font-size:9.5px; font-weight:900; padding:0 5px; box-shadow:1px 1.5px 0 #141414; z-index:2;}
+
+/* ---- page order (overview + sidebar) ---- */
+.ov-tag .ov-mv{margin-left:auto; display:inline-flex; gap:3px; flex:0 0 auto;}
+.ov-mvb{width:24px; height:24px; border-radius:7px; border:2px solid #141414; background:#fff; font-size:10px; font-weight:900; line-height:1; padding:0; display:inline-flex; align-items:center; justify-content:center; box-shadow:1.5px 1.5px 0 #141414;}
+.ov-mvb:hover{background:#fff3bf;}
+.ov-mvb:disabled{opacity:.28; box-shadow:none; cursor:default;}
+.ov-mvb:active:not(:disabled){transform:translate(1px,1px); box-shadow:none;}
+.ov-card{cursor:grab;}
+.ov-card:active{cursor:grabbing;}
+.ov-card.dragging, .thumb.dragging{opacity:.4;}
+.ov-card.drop-target, .thumb.drop-target{outline:4px dashed var(--a); outline-offset:3px;}
+.thumb{cursor:grab;}
+.thumb:active{cursor:grabbing;}
+
+@media (max-width: 1500px) and (min-width: 901px){
+  #saveBtn .lbl, #pngBtn .lbl, #printBtn .lbl{display:none;}
+  .tools{gap:3px;}
+}
+@media (max-width: 900px){
+  .ov-mvb{width:26px; height:26px;}
+  .art-card-body{font-size:26px;}
+  .art-card-tools{display:none;}
+  .art-resize{display:none;}
+  .art-card-head{cursor:default;}
+}
+.drawer-close{color:#141414;}
+
+/* mobile toolbar: fit 7 buttons (미리 · 스티커 · 아트 · 테마 · 글씨 · PDF · 더보기) without scrolling */
+@media (max-width: 900px){
+  .tools{gap:2px;}
+  .btn{padding:0 5px;}
+  #artBtn .lbl{display:none;}
+  #artBtn .lbl-s{display:inline;}
+  #pdfBtn .ico{display:none;}
+}
+
 </style>
 </head>
 <body>
@@ -825,13 +939,14 @@ body:not(.preview) .sticker.selected .sticker-handle.rot{display:flex;}
       <button type="button" class="btn" id="overviewBtn" title="13장 전체 보기"><span class="ico">▦</span><span class="lbl">전체</span></button>
       <button type="button" class="btn" id="previewBtn" title="편집 / 미리보기"><span class="ico">👁</span><span class="lbl">미리보기</span><span class="lbl-s">미리</span></button>
       <button type="button" class="btn" id="stickerBtn" title="자유 스티커 (누끼 PNG · WebP · SVG)"><span class="ico">🎀</span><span class="lbl">스티커</span></button>
+      <button type="button" class="btn on keep-lbl" id="artBtn" title="내 아트워크 모드 · 배경 갤러리 (16컷)"><span class="ico">🖼</span><span class="lbl">아트워크</span><span class="lbl-s">아트</span></button>
       <button type="button" class="btn" id="themeBtn" title="테마 색상"><span class="ico">🎨</span><span class="lbl">테마</span></button>
       <button type="button" class="btn" id="fontBtn" title="글씨체 설정"><span class="ico" style="font-family:Georgia,serif;font-weight:900;">Aa</span><span class="lbl">글씨체</span><span class="lbl-s">글씨</span></button>
       <button type="button" class="btn" id="saveBtn" title="JSON 저장 · 불러오기"><span class="ico">💾</span><span class="lbl">저장</span></button>
-      <button type="button" class="btn" id="pngBtn" title="현재 장 PNG 저장"><span class="ico">🖼</span><span class="lbl">PNG</span></button>
+      <button type="button" class="btn" id="pngBtn" title="현재 장 PNG 저장"><span class="ico">📸</span><span class="lbl">PNG</span></button>
       <button type="button" class="btn" id="pdfBtn" title="13장 전체 PDF 파일 저장 (2027-visionboard.pdf)"><span class="ico">📄</span><span class="lbl">PDF 저장</span><span class="lbl-s">PDF</span></button>
       <button type="button" class="btn" id="printBtn" title="인쇄 (A4 세로 13쪽)"><span class="ico">🖨</span><span class="lbl">인쇄</span></button>
-      <button type="button" class="btn ghost" id="resetBtn" title="처음 템플릿으로 초기화"><span class="ico">↺</span><span class="lbl">초기화</span></button>
+      <button type="button" class="btn ghost" id="resetBtn" title="처음 상태로 초기화"><span class="ico">↺</span><span class="lbl">초기화</span></button>
       <button type="button" class="btn" id="moreBtn" title="더보기 (전체보기 · 저장 · PNG · 인쇄 · 초기화)"><span class="ico">⋯</span><span class="lbl">더보기</span></button>
       <span class="save-state" id="saveState">저장됨 ✓</span>
     </div>
@@ -2094,7 +2209,7 @@ body:not(.preview) .sticker.selected .sticker-handle.rot{display:flex;}
 
 <!-- 전체 13장 오버뷰 -->
 <div class="overview" id="overview" aria-hidden="true">
-  <div class="ov-head"><b>2027 비전보드 · 13장 한눈에 보기</b><span>카드를 누르면 그 장으로 이동해요</span><button type="button" class="btn" id="ovClose">닫기 ✕</button></div>
+  <div class="ov-head"><b>2027 비전보드 · 13장 한눈에 보기</b><span>카드를 끌어서 순서를 바꿔요 (◀ ▶ 버튼으로도 이동) · 누르면 그 장으로 이동해요</span><button type="button" class="btn" id="ovOrderReset" title="페이지 순서를 기본 순서(표지 → 마지막 장)로 되돌리기">↺ 순서 초기화</button><button type="button" class="btn" id="ovClose">닫기 ✕</button></div>
   <div class="ov-grid" id="ovGrid"></div>
 </div>
 
@@ -2166,6 +2281,50 @@ body:not(.preview) .sticker.selected .sticker-handle.rot{display:flex;}
   </div>
 </aside>
 
+<!-- 아트워크 드로어 -->
+<aside class="drawer" id="artDrawer" aria-hidden="true">
+  <div class="drawer-head"><h2>🖼 아트워크</h2><button type="button" class="drawer-close" data-close="artDrawer">✕</button></div>
+  <div class="drawer-body">
+    <section>
+      <h3>페이지 스타일</h3>
+      <div class="art-mode-sw" id="artModeSw">
+        <button type="button" class="am-btn" data-artmode="art"><span class="am-i">🖼</span><b>내 아트워크</b><small>예린님 아트워크 16컷이 배경</small></button>
+        <button type="button" class="am-btn" data-artmode="template"><span class="am-i">📄</span><b>기본 템플릿</b><small>표 · 체크리스트 13장</small></button>
+      </div>
+      <p class="hint">「내 아트워크」에서는 각 장의 아트워크가 배경이 되고, 그 위에 <b>메모 카드 · 글자 · 스티커</b>를 올려요. 「기본 템플릿」으로 바꾸면 원래 표·체크리스트가 그대로 다시 나타나요.</p>
+    </section>
+    <section>
+      <h3>배경 아트워크 고르기 <span class="hint" style="font-weight:700;">— 누르면 이 장 배경으로</span></h3>
+      <div class="art-gallery" id="artGallery"></div>
+      <div class="art-gal-foot">
+        <button type="button" class="btn wide" id="artResetBg">↺ 이 장 기본 아트워크로</button>
+      </div>
+      <p class="hint">컷 오른쪽 <b>＋</b>를 누르면 그 컷이 이 장에 <b>스티커</b>로 붙어요. 어느 장에든 자유롭게 붙일 수 있어요.</p>
+    </section>
+    <section>
+      <h3>이 장의 메모 카드</h3>
+      <div class="art-card-ctl">
+        <button type="button" class="btn" id="artCardShow">👁 카드 숨기기</button>
+        <div class="art-style-sw" id="artStyleSw">
+          <button type="button" data-artstyle="0" title="흰 카드">카드</button>
+          <button type="button" data-artstyle="1" title="반투명 카드">반투명</button>
+          <button type="button" data-artstyle="2" title="박스 없이 글자만">투명</button>
+        </div>
+        <button type="button" class="btn ghost" id="artCardReset">↺ 카드 위치 초기화</button>
+      </div>
+      <p class="hint">카드 위쪽 <b>제목 띠</b>를 끌어 옮기고, 오른쪽 아래 <b>↔</b> 손잡이로 너비를 조절해요. 카드 안 글자를 누르면 바로 고칠 수 있어요.</p>
+    </section>
+    <section>
+      <h3>페이지 순서</h3>
+      <p class="hint">전체보기(▦)에서 카드를 <b>끌어서</b> 순서를 바꾸거나 카드의 ◀ ▶ 버튼으로 옮길 수 있어요. 바꾼 순서는 저장 · PDF · 인쇄에도 그대로 적용돼요.</p>
+      <div class="art-card-ctl">
+        <button type="button" class="btn" id="artOpenOrder">▦ 순서 바꾸기 (전체보기)</button>
+        <button type="button" class="btn ghost" id="artOrderReset2">↺ 순서 초기화</button>
+      </div>
+    </section>
+  </div>
+</aside>
+
 <!-- 모바일 더보기 드로어 -->
 <aside class="drawer" id="moreDrawer" aria-hidden="true">
   <div class="drawer-head"><h2>⋯ 더보기</h2><button type="button" class="drawer-close" data-close="moreDrawer">✕</button></div>
@@ -2173,8 +2332,9 @@ body:not(.preview) .sticker.selected .sticker-handle.rot{display:flex;}
     <section>
       <h3>내보내기 · 보기</h3>
       <div class="more-grid">
-        <button type="button" class="btn wide" data-more="overview">▦ 13장 전체 보기</button>
-        <button type="button" class="btn wide" data-more="png">🖼 현재 장 PNG 저장</button>
+        <button type="button" class="btn wide" data-more="overview">▦ 13장 전체 보기 · 순서 바꾸기</button>
+        <button type="button" class="btn wide" data-more="art">🖼 아트워크 · 배경 갤러리</button>
+        <button type="button" class="btn wide" data-more="png">📸 현재 장 PNG 저장</button>
         <button type="button" class="btn wide" data-more="print">🖨 인쇄 (A4 세로 13쪽)</button>
       </div>
     </section>
@@ -2183,8 +2343,12 @@ body:not(.preview) .sticker.selected .sticker-handle.rot{display:flex;}
       <button type="button" class="btn wide" data-more="save">💾 JSON 내보내기 · 불러오기</button>
     </section>
     <section>
+      <h3>페이지 순서</h3>
+      <button type="button" class="btn wide ghost" data-more="orderreset">↺ 페이지 순서 초기화</button>
+    </section>
+    <section>
       <h3>처음부터</h3>
-      <button type="button" class="btn wide ghost" data-more="reset">↺ 처음 템플릿으로 초기화</button>
+      <button type="button" class="btn wide ghost" data-more="reset">↺ 처음 상태로 초기화</button>
     </section>
     <p class="hint">PC 화면에서는 이 버튼들이 상단 툴바에 모두 보여요.</p>
   </div>
@@ -2354,6 +2518,44 @@ var PID = {}; for (var i = 1; i <= 13; i++) PID[i] = 'p' + pad(i);
 var PAGE_NAMES = ['표지','목차','건강 & 몸','자산','커리어','취미','위시템','버킷리스트','2027 전체 달력','월별 목표','분기 목표','2027년의 나에게','마지막 장'];
 var PAGE_EN = ['COVER','CONTENTS','HEALTH','FINANCE','CAREER','HOBBY','WISHLIST','BUCKET LIST','2027 CALENDAR','MONTHLY GOALS','QUARTERLY GOALS','LETTER','EPILOGUE'];
 
+/* ---------- 예린님 아트워크 16컷 (8장 좌·우 2쪽 펼침 = 16 템플릿) ---------- */
+var ART_CUTS = [
+  { id:'art01', name:'2027년엔 달라집니다', home:1,  src:'assets/custom/art01.webp', th:'assets/custom/thumbs/art01_t.webp' },
+  { id:'art02', name:'ERROR 404 · TRY AGAIN', home:2, src:'assets/custom/art02.webp', th:'assets/custom/thumbs/art02_t.webp' },
+  { id:'art03', name:'요가 병정과 플랭크', home:3, src:'assets/custom/art03.webp', th:'assets/custom/thumbs/art03_t.webp' },
+  { id:'art04', name:'지갑 속 고양이와 달러', home:4, src:'assets/custom/art04.webp', th:'assets/custom/thumbs/art04_t.webp' },
+  { id:'art05', name:'이제부턴 정말 공부뿐이야', home:5, src:'assets/custom/art05.webp', th:'assets/custom/thumbs/art05_t.webp' },
+  { id:'art06', name:'날아다니는 젖소 초원', home:6, src:'assets/custom/art06.webp', th:'assets/custom/thumbs/art06_t.webp' },
+  { id:'art07', name:'WiSHLiSt · TO-DOLiST', home:7, src:'assets/custom/art07.webp', th:'assets/custom/thumbs/art07_t.webp' },
+  { id:'art08', name:'접시 위의 리트리버', home:8, src:'assets/custom/art08.webp', th:'assets/custom/thumbs/art08_t.webp' },
+  { id:'art09', name:'2027 도트 달력', home:9, src:'assets/custom/art09.webp', th:'assets/custom/thumbs/art09_t.webp' },
+  { id:'art10', name:'빈 시계와 공룡', home:10, src:'assets/custom/art10.webp', th:'assets/custom/thumbs/art10_t.webp' },
+  { id:'art11', name:'important 폴더 _ 발등튀김', home:11, src:'assets/custom/art11.webp', th:'assets/custom/thumbs/art11_t.webp' },
+  { id:'art12', name:'호랑이 편지지', home:12, src:'assets/custom/art12.webp', th:'assets/custom/thumbs/art12_t.webp' },
+  { id:'art13', name:'케이크 든 에미넴과 고양이', home:13, src:'assets/custom/art13.webp', th:'assets/custom/thumbs/art13_t.webp' },
+  { id:'art14', name:'죠죠 전개도와 물음표', home:0, src:'assets/custom/art14.webp', th:'assets/custom/thumbs/art14_t.webp' },
+  { id:'art15', name:'밍크코트 생선과 다리 달린 생선', home:0, src:'assets/custom/art15.webp', th:'assets/custom/thumbs/art15_t.webp' },
+  { id:'art16', name:'죠셉 조스타', home:0, src:'assets/custom/art16.webp', th:'assets/custom/thumbs/art16_t.webp' }
+];
+var ART_BY_ID = {}; ART_CUTS.forEach(function(c){ ART_BY_ID[c.id] = c; });
+var ART_DEFAULT_BG = { 1:'art01', 2:'art02', 3:'art03', 4:'art04', 5:'art05', 6:'art06', 7:'art07', 8:'art08', 9:'art09', 10:'art10', 11:'art11', 12:'art12', 13:'art13' };
+/* page -> 기본 메모 카드 위치(x, y, width, minHeight, style 0=카드 1=반투명 2=투명) + 기본 문구 */
+var ART_CARD_DEF = {
+  1:  { x: 512, y: 30,  w: 412, h: 0,   style: 1, html: '2027년엔 달라집니다.<br>올해의 나를 여기 적어 둔다.' },
+  2:  { x: 236, y: 1050, w: 420, h: 0,   style: 0, html: 'ERROR 404여도 TRY AGAIN —<br>보고 싶은 장부터 눌러서 골라 보기.' },
+  3:  { x: 92,  y: 446, w: 816, h: 360, style: 0, html: '일주일에 세 번, 숨이 차게 움직이기.<br>12시 전에 잠들기.' },
+  4:  { x: 72,  y: 422, w: 856, h: 320, style: 0, html: '2027 연말 목표 순자산 — 5,000만 원<br>매월 50만 원, 먼저 저축하고 쓰기.' },
+  5:  { x: 452, y: 36,  w: 492, h: 0,   style: 0, html: '이제부턴 정말 공부뿐이야.<br>올해 꼭 따는 자격증 하나,<br>끝내는 프로젝트 하나.' },
+  6:  { x: 566, y: 40,  w: 392, h: 0,   style: 1, html: '주말마다 하나씩 —<br>해 보고 싶던 것들.' },
+  7:  { x: 74,  y: 876, w: 400, h: 0,   style: 1, html: '갖고 싶은 것 ·<br>7일 고민하고 사기.' },
+  8:  { x: 40,  y: 590, w: 424, h: 0,   style: 0, html: '죽기 전에 꼭 해 볼 것 —<br>올해 하나만이라도.' },
+  9:  { x: 704, y: 34,  w: 272, h: 0,   style: 0, html: '2027년,<br>꼭 기억할 날들.' },
+  10: { x: 322, y: 168, w: 356, h: 0,   style: 1, html: '1월의 목표 · 2월의 목표…<br>달마다 하나씩, 작게.' },
+  11: { x: 138, y: 472, w: 396, h: 380, style: 0, html: 'Q1 RESET · Q2 GLOW UP<br>Q3 LEVEL UP · Q4 WRAP UP' },
+  12: { x: 140, y: 428, w: 720, h: 520, style: 1, html: '2027년의 나에게,<br><br>잘 지내고 있지? …' },
+  13: { x: 560, y: 836, w: 404, h: 0,   style: 0, html: '12월에 다시 만나.<br>넌 할 수 있어!' }
+};
+
 var FONTS = [
   { name:'Pretendard', stack:"'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif" },
   { name:'Noto Sans KR', stack:"'Noto Sans KR', sans-serif" },
@@ -2378,7 +2580,7 @@ var THEMES = {
 };
 
 /* ---------- state ---------- */
-var ST = { v: APP_V, theme: 'pink', colors: null, titleFont: 'Jua', bodyFont: 'Pretendard', current: 1, pages: {} };
+var ST = { v: APP_V, theme: 'pink', colors: null, titleFont: 'Jua', bodyFont: 'Pretendard', current: 1, pages: {}, order: [1,2,3,4,5,6,7,8,9,10,11,12,13], art: { on: true, bg: {}, cards: {} } };
 var cur = 1;
 var ready = false;
 var preview = false;
@@ -2399,6 +2601,7 @@ var confirmResolve = null;
 var db = null;
 var saveTimer = null, thumbTimer = null, imgMetaTimers = {};
 var lastSwipeAt = 0;
+var artDrag = null;
 
 /* ---------- indexedDB helpers ---------- */
 function openDB(){
@@ -2505,7 +2708,7 @@ function serializePin(pageEl){
   var clone;
   if (host) clone = host.cloneNode(true);
   else { clone = pageEl.cloneNode(true); clone.removeAttribute('id'); clone.classList.remove('active', 'has-photo'); }
-  clone.querySelectorAll('.slot-tools, .sticker-layer').forEach(function(el){ el.remove(); });
+  clone.querySelectorAll('.slot-tools, .sticker-layer, .art-layer').forEach(function(el){ el.remove(); });
   clone.querySelectorAll('.slot img').forEach(function(img){ img.removeAttribute('src'); img.removeAttribute('style'); img.removeAttribute('alt'); });
   clone.querySelectorAll('[contenteditable]').forEach(function(el){ el.removeAttribute('contenteditable'); });
   clone.querySelectorAll('.slot').forEach(function(s){ s.classList.remove('tools-open', 'adjusting'); });
@@ -2521,7 +2724,7 @@ function collectPages(){
   return pages;
 }
 function buildStateObj(){
-  return { v: APP_V, theme: ST.theme, colors: ST.colors, titleFont: ST.titleFont, bodyFont: ST.bodyFont, current: cur, pages: collectPages(), stickers: ST.stickers || {} };
+  return { v: APP_V, theme: ST.theme, colors: ST.colors, titleFont: ST.titleFont, bodyFont: ST.bodyFont, current: cur, pages: collectPages(), stickers: ST.stickers || {}, order: orderArr().slice(), art: collectArtState() };
 }
 function saveStateNow(){
   if (!ready) return;
@@ -2570,6 +2773,11 @@ function clonePageForPreview(n){
   c.querySelectorAll('[contenteditable]').forEach(function(el){ el.removeAttribute('contenteditable'); });
   c.querySelectorAll('.slot-tools, .sticker-handle').forEach(function(el){ el.remove(); });
   c.querySelectorAll('.sticker.selected').forEach(function(el){ el.classList.remove('selected'); });
+  /* 아트워크 배경은 썸네일(360x450)로 가볍게 */
+  c.querySelectorAll('img.art-img').forEach(function(im){
+    var cut = ART_BY_ID[im.dataset.cut];
+    if (cut) im.src = cut.th; else im.removeAttribute('src');
+  });
   return c;
 }
 
@@ -2592,10 +2800,13 @@ function scaleStage(){
 function buildThumbs(){
   var wrap = $('thumbs'); if (!wrap) return;
   wrap.innerHTML = '';
-  for (var n = 1; n <= 13; n++){
+  var o = orderArr();
+  for (var i = 0; i < 13; i++){
+    var n = o[i];
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'thumb'; b.dataset.go = n;
-    b.innerHTML = '<span class="thumb-head"><span class="thumb-no">' + pad(n) + '</span><span class="thumb-ttl">' + PAGE_NAMES[n-1] + '</span></span><span class="thumb-view"><span class="thumb-scale"></span></span>';
+    b.type = 'button'; b.className = 'thumb'; b.dataset.go = n; b.draggable = true;
+    b.title = '끌어서 순서 바꾸기 · 누르면 이 장으로';
+    b.innerHTML = '<span class="thumb-head"><span class="thumb-no">' + pad(i + 1) + '</span><span class="thumb-ttl">' + PAGE_NAMES[n-1] + '</span></span><span class="thumb-view"><span class="thumb-scale"></span></span>';
     b.querySelector('.thumb-scale').appendChild(clonePageForPreview(n));
     wrap.appendChild(b);
   }
@@ -2623,43 +2834,52 @@ function updateThumb(n){
 function buildNav(){
   var sel = $('pageSelect');
   sel.innerHTML = '';
-  for (var n = 1; n <= 13; n++){
-    var o = document.createElement('option');
-    o.value = String(n); o.textContent = pad(n) + ' · ' + PAGE_NAMES[n-1];
-    sel.appendChild(o);
+  var o = orderArr();
+  for (var i = 0; i < 13; i++){
+    var n = o[i];
+    var opt = document.createElement('option');
+    opt.value = String(n); opt.textContent = pad(i + 1) + ' · ' + PAGE_NAMES[n-1];
+    sel.appendChild(opt);
   }
   var chips = $('mChips'); chips.innerHTML = '';
-  for (var m = 1; m <= 13; m++){
+  for (var j = 0; j < 13; j++){
+    var m = o[j];
     var c = document.createElement('button');
     c.type = 'button'; c.className = 'chip'; c.dataset.go = m;
-    c.innerHTML = m + '<small>' + PAGE_NAMES[m-1] + '</small>';
+    c.innerHTML = (j + 1) + '<small>' + PAGE_NAMES[m-1] + '</small>';
     chips.appendChild(c);
+  }
+}
+function syncNav(){
+  var o = orderArr(), pos = o.indexOf(cur);
+  var sel = $('pageSelect'); if (sel.value !== String(cur)) sel.value = String(cur);
+  $('pageCount').textContent = pad(pos + 1) + ' / 13';
+  $('prevBtn').disabled = pos <= 0; $('nextBtn').disabled = pos >= 12;
+  $('mPrev').disabled = pos <= 0; $('mNext').disabled = pos >= 12;
+  document.querySelectorAll('#thumbs .thumb').forEach(function(t){ t.classList.toggle('active', t.dataset.go === String(cur)); });
+  var chips = $('mChips');
+  var activeChip = null;
+  chips.querySelectorAll('.chip').forEach(function(c){ var on = c.dataset.go === String(cur); c.classList.toggle('active', on); if (on) activeChip = c; });
+  if (activeChip){
+    var left = activeChip.offsetLeft - chips.clientWidth / 2 + activeChip.clientWidth / 2;
+    try { chips.scrollTo({ left: Math.max(0, left), behavior: 'smooth' }); } catch(e){ chips.scrollLeft = Math.max(0, left); }
   }
 }
 function go(n, silent){
   n = Math.max(1, Math.min(13, parseInt(n, 10) || 1));
   cur = n;
   document.querySelectorAll('#pageFrame > .page').forEach(function(p){ p.classList.toggle('active', p.dataset.page === String(n)); });
-  var sel = $('pageSelect'); if (sel.value !== String(n)) sel.value = String(n);
-  $('pageCount').textContent = pad(n) + ' / 13';
-  $('prevBtn').disabled = n <= 1; $('nextBtn').disabled = n >= 13;
-  $('mPrev').disabled = n <= 1; $('mNext').disabled = n >= 13;
-  document.querySelectorAll('#thumbs .thumb').forEach(function(t){ t.classList.toggle('active', t.dataset.go === String(n)); });
-  var chips = $('mChips');
-  var activeChip = null;
-  chips.querySelectorAll('.chip').forEach(function(c){ var on = c.dataset.go === String(n); c.classList.toggle('active', on); if (on) activeChip = c; });
-  if (activeChip){
-    var left = activeChip.offsetLeft - chips.clientWidth / 2 + activeChip.clientWidth / 2;
-    try { chips.scrollTo({ left: Math.max(0, left), behavior: 'smooth' }); } catch(e){ chips.scrollLeft = Math.max(0, left); }
-  }
+  syncNav();
+  ensureArtImg(n); preloadArtNeighbors();
   if (document.body.classList.contains('ov-open')) closeOverview();
   if (selSticker){ var sp = findStickerPage(selSticker); if (sp !== n) selectSticker(null); }
   hideFtool(); hidePops();
   if (!silent && ready){ ST.current = n; scheduleSave(); }
   try { $('stage').scrollTo(0, 0); } catch(e){}
+  if (document.querySelector('#artDrawer.open')){ renderArtGallery(); renderArtCardCtl(); }
 }
-function nextPage(){ go(Math.min(13, cur + 1)); }
-function prevPage(){ go(Math.max(1, cur - 1)); }
+function nextPage(){ var o = orderArr(), i = o.indexOf(cur); if (i >= 0 && i < 12) go(o[i + 1]); }
+function prevPage(){ var o = orderArr(), i = o.indexOf(cur); if (i > 0) go(o[i - 1]); }
 
 /* ---------- overview ---------- */
 var ovBuilt = false;
@@ -2667,10 +2887,17 @@ function openOverview(){
   var grid = $('ovGrid');
   if (!grid.children.length || !ovBuilt){
     grid.innerHTML = '';
-    for (var n = 1; n <= 13; n++){
-      var card = document.createElement('button');
-      card.type = 'button'; card.className = 'ov-card'; card.dataset.go = n;
-      card.innerHTML = '<span class="ov-tag"><i>' + pad(n) + '</i>' + PAGE_NAMES[n-1] + '</span><span class="ov-view"><span class="ov-scale"></span></span>';
+    var o = orderArr();
+    for (var i = 0; i < 13; i++){
+      var n = o[i];
+      var card = document.createElement('div');
+      card.className = 'ov-card'; card.dataset.go = n; card.draggable = true;
+      card.setAttribute('role', 'button'); card.setAttribute('tabindex', '0');
+      card.title = '끌어서 순서 바꾸기 · 누르면 이 장으로';
+      card.innerHTML = '<span class="ov-tag"><i>' + pad(i + 1) + '</i>' + PAGE_NAMES[n-1] +
+        '<span class="ov-mv"><button type="button" class="ov-mvb" data-mv="-1" title="앞으로 이동"' + (i === 0 ? ' disabled' : '') + '>◀</button>' +
+        '<button type="button" class="ov-mvb" data-mv="1" title="뒤로 이동"' + (i === 12 ? ' disabled' : '') + '>▶</button></span></span>' +
+        '<span class="ov-view"><span class="ov-scale"></span></span>';
       card.querySelector('.ov-scale').appendChild(clonePageForPreview(n));
       grid.appendChild(card);
     }
@@ -3158,9 +3385,10 @@ async function exportJSON(){
       images[id] = { dataUrl: await blobToDataURL(im.blob), zoom: im.zoom || 1, x: im.x || 0, y: im.y || 0 };
     }
     var stickers = {};
-    for (var lid in STICKERS){
-      var sk = STICKERS[lid];
-      stickers[lid] = { dataUrl: await blobToDataURL(sk.blob), name: sk.name || 'sticker', w: sk.w || 300, h: sk.h || 300 };
+    for (var n in STICKERS){
+      var sk = STICKERS[n];
+      if (!sk || sk.builtin || !sk.blob) continue;
+      stickers[n] = { dataUrl: await blobToDataURL(sk.blob), name: sk.name || 'sticker', w: sk.w || 300, h: sk.h || 300 };
     }
     var fonts = {};
     Object.keys(MYFONTS).forEach(function(n){ fonts[n] = { fileName: MYFONTS[n].fileName || n, dataB64: abToB64(MYFONTS[n].buf) }; });
@@ -3214,7 +3442,7 @@ function updateSaveMeta(){
 function exportCloneInto(pageEl, holder){
   var clone = pageEl.cloneNode(true);
   clone.removeAttribute('id'); clone.classList.add('active'); clone.style.display = 'block';
-  clone.querySelectorAll('.slot-tools, .sticker-handle').forEach(function(e){ e.remove(); });
+  clone.querySelectorAll('.slot-tools, .sticker-handle, .art-card-tools, .art-resize, .art-restore').forEach(function(e){ e.remove(); });
   clone.querySelectorAll('.sticker.selected').forEach(function(e){ e.classList.remove('selected'); });
   clone.querySelectorAll('[contenteditable]').forEach(function(e){ e.removeAttribute('contenteditable'); });
   clone.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
@@ -3247,6 +3475,7 @@ async function exportPNG(n){
   var pageEl = document.getElementById(PID[n]);
   if (!pageEl) return;
   toast('PNG 이미지를 만드는 중…', 4000);
+  await ensureArtImgLoaded(n);
   var holder = document.createElement('div');
   holder.className = 'export-holder';
   document.body.appendChild(holder);
@@ -3276,19 +3505,30 @@ async function exportPNG(n){
 function buildPrintRoot(){
   var root = $('printRoot'); if (!root) return;
   root.innerHTML = '';
-  for (var n = 1; n <= 13; n++){
+  var o = orderArr();
+  for (var i = 0; i < 13; i++){
+    var n = o[i];
+    ensureArtImg(n);
     var sheet = document.createElement('div');
     sheet.className = 'print-sheet';
     var clone = document.getElementById(PID[n]).cloneNode(true);
     clone.removeAttribute('id');
     clone.classList.add('active');
-    clone.querySelectorAll('.slot-tools, .sticker-handle').forEach(function(e){ e.remove(); });
+    clone.querySelectorAll('.slot-tools, .sticker-handle, .art-card-tools, .art-resize, .art-restore').forEach(function(e){ e.remove(); });
     clone.querySelectorAll('.sticker.selected').forEach(function(e){ e.classList.remove('selected'); });
     clone.querySelectorAll('[contenteditable]').forEach(function(e){ e.removeAttribute('contenteditable'); });
     clone.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
     sheet.appendChild(clone);
     root.appendChild(sheet);
   }
+}
+function printWithArt(){
+  var ps = [];
+  for (var i = 0; i < 13; i++) ps.push(ensureArtImgLoaded(pageAtPos(i)));
+  Promise.all(ps).then(function(){
+    buildPrintRoot();
+    setTimeout(function(){ window.print(); }, 120);
+  });
 }
 
 /* ---------- preview ---------- */
@@ -3452,7 +3692,7 @@ function rotateSticker(pl, delta){
   scheduleSave();
 }
 function deleteStickerFromLibrary(lid){
-  var s = STICKERS[lid]; if (!s) return;
+  var s = STICKERS[lid]; if (!s || s.builtin) return;
   try { URL.revokeObjectURL(s.url); } catch(e){}
   delete STICKERS[lid];
   idbDel('stickers', lid).catch(function(){});
@@ -3472,7 +3712,7 @@ function renderStickerDrawer(){
     lib.innerHTML = lids.length ? lids.map(function(lid){
       var st = STICKERS[lid];
       return '<div class="sl-item" data-lid="' + lid + '" role="button" tabindex="0" title="현재 장에 붙이기">' +
-        '<button type="button" class="sl-del" data-lid-del="' + lid + '" title="보관함에서 삭제">✕</button>' +
+        (st.builtin ? '<span class="sl-badge">아트컷</span>' : '<button type="button" class="sl-del" data-lid-del="' + lid + '" title="보관함에서 삭제">✕</button>') +
         '<div class="sl-thumb"><img src="' + st.url + '" alt=""></div>' +
         '<div class="sl-name">' + escHtml(st.name) + '</div></div>';
     }).join('') : '<p class="hint">아직 올린 스티커가 없어요. 위 버튼으로 누끼 딴 PNG를 올려 보세요.</p>';
@@ -3554,6 +3794,303 @@ async function handleStickerFiles(files){
   }
 }
 
+/* ==========================================================
+   ARTWORK MODE — 예린님 아트워크 16컷 + 메모 카드 + 배경 갤러리
+   ========================================================== */
+function normOrder(o){
+  var base = []; for (var i = 1; i <= 13; i++) base.push(i);
+  if (!Array.isArray(o)) return base;
+  var out = [];
+  o.forEach(function(v){ v = parseInt(v, 10); if (v >= 1 && v <= 13 && out.indexOf(v) < 0) out.push(v); });
+  base.forEach(function(v){ if (out.indexOf(v) < 0) out.push(v); });
+  return out;
+}
+function orderArr(){ if (!Array.isArray(ST.order) || ST.order.length !== 13) ST.order = normOrder(ST.order); return ST.order; }
+function posOf(n){ return orderArr().indexOf(n); }
+function pageAtPos(i){ return orderArr()[i]; }
+function normArt(a){
+  var out = { on: (a && typeof a.on === 'boolean') ? a.on : true, bg: {}, cards: (a && a.cards) || {} };
+  for (var n = 1; n <= 13; n++){
+    var id = a && a.bg && a.bg[n];
+    out.bg[n] = (id && ART_BY_ID[id]) ? id : ART_DEFAULT_BG[n];
+  }
+  return out;
+}
+function cutIdOf(n){
+  var id = (ST.art && ST.art.bg && ST.art.bg[n]) || ART_DEFAULT_BG[n];
+  return ART_BY_ID[id] ? id : '';
+}
+function cardDef(n){ return ART_CARD_DEF[n] || { x: 60, y: 60, w: 420, h: 0, style: 1, html: '' }; }
+function cardState(n){
+  var d = cardDef(n), c = (ST.art && ST.art.cards && ST.art.cards[n]) || {};
+  var num = function(v, f){ v = parseInt(v, 10); return isFinite(v) ? v : f; };
+  return {
+    x: num(c.x, d.x), y: num(c.y, d.y), w: Math.max(240, Math.min(960, num(c.w, d.w))),
+    h: num(c.h, d.h || 0), style: num(c.style, d.style || 0),
+    hidden: !!c.hidden, html: (c.html != null) ? c.html : (d.html || '')
+  };
+}
+function buildArtLayer(n){
+  var pageEl = document.getElementById(PID[n]); if (!pageEl) return null;
+  var layer = pageEl.querySelector(':scope > .art-layer');
+  if (layer) return layer;
+  layer = document.createElement('div');
+  layer.className = 'art-layer'; layer.dataset.art = String(n);
+  layer.innerHTML =
+    '<img class="art-img" alt="" draggable="false" data-cut="' + cutIdOf(n) + '">' +
+    '<div class="art-card" data-card="' + n + '" data-style="0">' +
+      '<div class="art-card-head">' +
+        '<span class="art-card-grip" aria-hidden="true">⣿</span>' +
+        '<span class="art-card-tag"><i>' + pad(n) + '</i>' + escHtml(PAGE_NAMES[n-1]) + ' · ' + escHtml(PAGE_EN[n-1]) + '</span>' +
+        '<span class="art-card-tools">' +
+          '<button type="button" class="ac-btn" data-card-act="style" title="카드 스타일 (카드 → 반투명 → 투명)">◐</button>' +
+          '<button type="button" class="ac-btn" data-card-act="hide" title="메모 카드 숨기기">👁</button>' +
+        '</span>' +
+      '</div>' +
+      '<div class="art-card-body ed" spellcheck="false"></div>' +
+      '<span class="art-resize" title="끌어서 너비 조절" aria-hidden="true"></span>' +
+    '</div>' +
+    '<button type="button" class="art-restore" data-card-act="show" title="메모 카드 다시 보기" hidden>💬 메모 카드 보기</button>';
+  pageEl.appendChild(layer);
+  return layer;
+}
+function syncRestoreChip(n){
+  var p = document.getElementById(PID[n]); if (!p) return;
+  var card = p.querySelector(':scope > .art-layer .art-card');
+  var rs = p.querySelector(':scope > .art-layer .art-restore');
+  if (card && rs){ rs.style.left = card.style.left; rs.style.top = card.style.top; }
+}
+function applyCardState(n, st){
+  var pageEl = document.getElementById(PID[n]); if (!pageEl) return;
+  var card = pageEl.querySelector(':scope > .art-layer .art-card'); if (!card) return;
+  card.style.left = st.x + 'px'; card.style.top = st.y + 'px'; card.style.width = st.w + 'px';
+  card.style.minHeight = st.h ? (st.h + 'px') : '';
+  card.dataset.style = String(st.style);
+  card.classList.toggle('is-hidden', st.hidden);
+  var body = card.querySelector('.art-card-body');
+  if (body) body.innerHTML = st.html;
+  var rs = pageEl.querySelector(':scope > .art-layer .art-restore');
+  if (rs){ rs.hidden = !st.hidden; rs.style.left = st.x + 'px'; rs.style.top = st.y + 'px'; }
+}
+function ensureArtImg(n){
+  if (!ST.art || !ST.art.on) return;
+  var pageEl = document.getElementById(PID[n]); if (!pageEl) return;
+  var img = pageEl.querySelector(':scope > .art-layer img.art-img'); if (!img) return;
+  var cut = ART_BY_ID[img.dataset.cut]; if (!cut) return;
+  if (img.getAttribute('src') !== cut.src) img.src = cut.src;
+}
+function preloadArtNeighbors(){
+  if (!ST.art || !ST.art.on) return;
+  var o = orderArr(), p = o.indexOf(cur);
+  [p - 1, p + 1].forEach(function(i){ if (i >= 0 && i < 13) ensureArtImg(o[i]); });
+}
+function ensureArtImgLoaded(n){
+  return new Promise(function(res){
+    if (!ST.art || !ST.art.on) return res();
+    var pageEl = document.getElementById(PID[n]); if (!pageEl) return res();
+    var img = pageEl.querySelector(':scope > .art-layer img.art-img'); if (!img) return res();
+    var cut = ART_BY_ID[img.dataset.cut]; if (!cut) return res();
+    if (img.getAttribute('src') !== cut.src) img.src = cut.src;
+    if (img.complete && img.naturalWidth) return res();
+    var done = false; var fin = function(){ if (!done){ done = true; res(); } };
+    img.addEventListener('load', fin); img.addEventListener('error', fin);
+    setTimeout(fin, 3000);
+  });
+}
+function renderArtAll(){
+  for (var n = 1; n <= 13; n++){
+    var layer = buildArtLayer(n);
+    if (!layer) continue;
+    var img = layer.querySelector('img.art-img');
+    img.dataset.cut = cutIdOf(n);
+    img.removeAttribute('src');           /* 현재 장 · 이웃 장만 불러오기(지연 로딩) */
+    applyCardState(n, cardState(n));
+  }
+  document.body.classList.toggle('art-on', !!ST.art.on);
+  var ab = $('artBtn'); if (ab) ab.classList.toggle('on', !!ST.art.on);
+  ensureArtImg(cur); preloadArtNeighbors();
+}
+function collectArtState(){
+  var out = { on: !!(ST.art && ST.art.on), bg: {}, cards: {} };
+  for (var n = 1; n <= 13; n++){
+    var pageEl = document.getElementById(PID[n]); if (!pageEl) continue;
+    var layer = pageEl.querySelector(':scope > .art-layer'); if (!layer) continue;
+    var img = layer.querySelector('img.art-img');
+    if (img && img.dataset.cut) out.bg[n] = img.dataset.cut;
+    var card = layer.querySelector('.art-card');
+    if (card){
+      var body = card.querySelector('.art-card-body');
+      out.cards[n] = {
+        x: parseInt(card.style.left, 10) || 0, y: parseInt(card.style.top, 10) || 0,
+        w: parseInt(card.style.width, 10) || 420, h: parseInt(card.style.minHeight, 10) || 0,
+        style: parseInt(card.dataset.style, 10) || 0,
+        hidden: card.classList.contains('is-hidden'),
+        html: body ? body.innerHTML : ''
+      };
+    }
+  }
+  return out;
+}
+function setArtMode(on, quiet){
+  ST.art.on = !!on;
+  document.body.classList.toggle('art-on', ST.art.on);
+  var ab = $('artBtn'); if (ab) ab.classList.toggle('on', ST.art.on);
+  ensureArtImg(cur); preloadArtNeighbors();
+  renderArtModeSw();
+  if (!quiet && ready) scheduleSave();
+}
+function applyCutToPage(n, cutId){
+  var cut = ART_BY_ID[cutId]; if (!cut) return;
+  if (!ST.art.bg) ST.art.bg = {};
+  ST.art.bg[n] = cutId;
+  var pageEl = document.getElementById(PID[n]);
+  var img = pageEl && pageEl.querySelector(':scope > .art-layer img.art-img');
+  if (img && img.dataset.cut !== cutId){ img.dataset.cut = cutId; img.removeAttribute('src'); }
+  if (!ST.art.on) setArtMode(true, true); else ensureArtImg(n);
+  updateThumb(n);
+  refreshOverview();
+  renderArtGallery(); renderArtCardCtl();
+  scheduleSave();
+  toast('이 장의 배경을 「' + cut.name + '」 아트워크로 바꿨어요');
+}
+function resetArtBg(n){
+  var id = ART_DEFAULT_BG[n]; if (!id) return;
+  applyCutToPage(n, id);
+}
+function cardOf(n){ var p = document.getElementById(PID[n]); return p ? p.querySelector(':scope > .art-layer .art-card') : null; }
+function applyCardStyle(n, s){
+  var card = cardOf(n); if (!card) return;
+  card.dataset.style = String(s);
+  renderArtCardCtl(); scheduleSave();
+  toast('메모 카드 스타일: ' + ['카드','반투명','투명'][s]);
+}
+function cycleCardStyle(n){
+  var card = cardOf(n); if (!card) return;
+  applyCardStyle(n, ((parseInt(card.dataset.style, 10) || 0) + 1) % 3);
+}
+function setCardHidden(n, hidden){
+  var card = cardOf(n); if (!card) return;
+  card.classList.toggle('is-hidden', !!hidden);
+  var rs = document.getElementById(PID[n]).querySelector(':scope > .art-layer .art-restore');
+  if (rs){ rs.hidden = !hidden; rs.style.left = card.style.left; rs.style.top = card.style.top; }
+  renderArtCardCtl(); scheduleSave();
+  toast(hidden ? '메모 카드를 숨겼어요 — 다시 보려면 카드를 누르세요' : '메모 카드를 다시 보여요');
+}
+function resetCardPos(n){
+  var d = cardDef(n), card = cardOf(n); if (!card) return;
+  card.style.left = d.x + 'px'; card.style.top = d.y + 'px'; card.style.width = d.w + 'px';
+  card.style.minHeight = d.h ? (d.h + 'px') : '';
+  syncRestoreChip(n); renderArtCardCtl(); scheduleSave();
+  toast('메모 카드 위치를 되돌렸어요');
+}
+function renderArtModeSw(){
+  document.querySelectorAll('#artModeSw .am-btn').forEach(function(b){
+    b.classList.toggle('sel', (b.dataset.artmode === 'art') === !!ST.art.on);
+  });
+}
+function renderArtGallery(){
+  var g = $('artGallery'); if (!g) return;
+  var curCut = cutIdOf(cur);
+  g.innerHTML = ART_CUTS.map(function(c){
+    var sub = c.home ? (PAGE_NAMES[c.home - 1] + ' 추천') : '추가 컷';
+    return '<div class="art-item' + (c.id === curCut ? ' sel' : '') + '" data-cut="' + c.id + '" role="button" tabindex="0" title="이 장 배경으로 적용">' +
+      '<div class="art-thumb"><img src="' + c.th + '" alt="" loading="lazy" decoding="async"></div>' +
+      (c.id === curCut ? '<span class="art-onbadge">✓ 사용 중</span>' : '') +
+      '<div class="art-meta"><b>' + escHtml(c.name) + '</b><span>' + escHtml(sub) + '</span></div>' +
+      '<button type="button" class="art-sbtn" data-cut-sticker="' + c.id + '" title="이 컷을 이 장에 스티커로 붙이기">＋</button>' +
+      '</div>';
+  }).join('');
+}
+function renderArtCardCtl(){
+  var card = cardOf(cur); if (!card) return;
+  var hidden = card.classList.contains('is-hidden');
+  var bs = $('artCardShow');
+  if (bs){ bs.textContent = hidden ? '👁 카드 보이기' : '👁 카드 숨기기'; bs.classList.toggle('on', !hidden); }
+  var st = parseInt(card.dataset.style, 10) || 0;
+  document.querySelectorAll('#artStyleSw button').forEach(function(b){ b.classList.toggle('sel', parseInt(b.dataset.artstyle, 10) === st); });
+}
+function registerArtStickers(){
+  ART_CUTS.forEach(function(c){
+    var lid = 'ac_' + c.id;
+    if (!STICKERS[lid]) STICKERS[lid] = { url: c.src, blob: null, name: c.name, w: 800, h: 1000, builtin: true };
+  });
+}
+function addArtCutSticker(cutId, pageN){
+  var c = ART_BY_ID[cutId]; if (!c) return null;
+  registerArtStickers();
+  var lid = 'ac_' + cutId;
+  var pl = addStickerToPage(lid, pageN || cur);
+  return pl ? lid : null;
+}
+
+/* ---------- page order (표지 포함 자유롭게 재정렬) ---------- */
+function afterOrderChange(focusMsg){
+  buildNav(); buildThumbs(); ovBuilt = false;
+  if (document.body.classList.contains('ov-open')) openOverview(); else scaleThumbs();
+  syncNav();
+  preloadArtNeighbors();
+  if (ready) scheduleSave();
+}
+function resetOrder(){
+  ST.order = normOrder(null);
+  afterOrderChange();
+  toast('페이지 순서를 기본 순서로 되돌렸어요');
+}
+function movePage(n, dir){
+  var o = orderArr().slice();
+  var i = o.indexOf(n); if (i < 0) return;
+  var j = i + dir; if (j < 0 || j >= 13) return;
+  o.splice(i, 1); o.splice(j, 0, n);
+  ST.order = o;
+  afterOrderChange();
+  toast('「' + PAGE_NAMES[n-1] + '」 장을 ' + pad(j + 1) + '번째로 옮겼어요');
+}
+function bindSortDnD(cont, axis){
+  if (!cont) return;
+  var dragN = null;
+  cont.addEventListener('dragstart', function(e){
+    var el = e.target.closest ? e.target.closest('[data-go]') : null; if (!el) return;
+    dragN = parseInt(el.dataset.go, 10);
+    el.classList.add('dragging');
+    try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragN)); } catch(err){}
+  });
+  cont.addEventListener('dragover', function(e){
+    if (dragN == null) return;
+    var el = e.target.closest ? e.target.closest('[data-go]') : null; if (!el) return;
+    e.preventDefault();
+    try { e.dataTransfer.dropEffect = 'move'; } catch(err){}
+    cont.querySelectorAll('.drop-target').forEach(function(x){ if (x !== el) x.classList.remove('drop-target'); });
+    el.classList.add('drop-target');
+  });
+  cont.addEventListener('dragleave', function(e){
+    var el = e.target.closest ? e.target.closest('[data-go]') : null;
+    if (el) el.classList.remove('drop-target');
+  });
+  cont.addEventListener('drop', function(e){
+    if (dragN == null) return;
+    e.preventDefault();
+    var el = e.target.closest ? e.target.closest('[data-go]') : null;
+    var tn = el ? parseInt(el.dataset.go, 10) : null;
+    var dn = dragN; dragN = null;
+    if (tn == null || tn === dn) return;
+    var o = orderArr().slice();
+    var from = o.indexOf(dn); if (from < 0) return;
+    var rect = el.getBoundingClientRect();
+    var after = axis === 'y' ? (e.clientY > rect.top + rect.height / 2) : (e.clientX > rect.left + rect.width / 2);
+    o.splice(from, 1);
+    var ti = o.indexOf(tn);
+    if (after) ti += 1;
+    o.splice(ti, 0, dn);
+    ST.order = o;
+    afterOrderChange();
+    toast('「' + PAGE_NAMES[dn - 1] + '」 장을 ' + pad(ti + 1) + '번째로 옮겼어요');
+  });
+  cont.addEventListener('dragend', function(){
+    dragN = null;
+    cont.querySelectorAll('.dragging, .drop-target').forEach(function(x){ x.classList.remove('dragging', 'drop-target'); });
+  });
+}
+
 /* ---------- PDF export (jsPDF + html2canvas) ---------- */
 function setPdfProgress(frac, text){
   var b = $('pdfBar'), s2 = $('pdfStep');
@@ -3581,9 +4118,11 @@ async function exportPDF(){
     var PW = 210, PH = 297, IH = PW * H / W, TOP = (PH - IH) / 2;
     var isMob = window.innerWidth <= 900 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
     var PDF_SCALE = isMob ? 1.5 : 2;
-    for (var n = 1; n <= 13; n++){
-      setPdfProgress((n - 1) / 13, n + ' / 13 · ' + PAGE_NAMES[n - 1] + ' 캡처 중…');
+    for (var pi = 0; pi < 13; pi++){
+      var n = pageAtPos(pi);
+      setPdfProgress(pi / 13, (pi + 1) + ' / 13 · ' + PAGE_NAMES[n - 1] + ' 캡처 중…');
       await new Promise(function(r){ setTimeout(r, 30); });
+      await ensureArtImgLoaded(n);
       var pageEl = document.getElementById(PID[n]);
       var clone = exportCloneInto(pageEl, holder);
       var canvas;
@@ -3594,10 +4133,10 @@ async function exportPDF(){
         canvas = await window.html2canvas(clone, { width: W, height: H, scale: 1, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: W, windowHeight: H });
       }
       var imgData = canvas.toDataURL('image/jpeg', 0.92);
-      if (n > 1) pdf.addPage('a4', 'portrait');
+      if (pi > 0) pdf.addPage('a4', 'portrait');
       pdf.addImage(imgData, 'JPEG', 0, TOP, PW, IH, undefined, 'FAST');
       canvas.width = 0; canvas.height = 0;
-      setPdfProgress(n / 13, n + ' / 13 완료 · ' + PAGE_NAMES[n - 1]);
+      setPdfProgress((pi + 1) / 13, (pi + 1) + ' / 13 완료 · ' + PAGE_NAMES[n - 1]);
       await new Promise(function(r){ setTimeout(r, 0); });
     }
     setPdfProgress(1, '13 / 13 완료 · PDF 파일을 저장하는 중…');
@@ -3631,13 +4170,58 @@ function bindEvents(){
   $('pngBtn').addEventListener('click', function(){ exportPNG(cur); });
   $('pdfBtn').addEventListener('click', exportPDF);
   $('stickerBtn').addEventListener('click', function(){ renderStickerDrawer(); openDrawer('stickerDrawer'); });
-  $('printBtn').addEventListener('click', function(){ buildPrintRoot(); setTimeout(function(){ window.print(); }, 60); });
+  $('printBtn').addEventListener('click', printWithArt);
+  $('artBtn').addEventListener('click', function(){ renderArtModeSw(); renderArtGallery(); renderArtCardCtl(); openDrawer('artDrawer'); });
+  $('artModeSw').addEventListener('click', function(e){
+    var b = e.target.closest('[data-artmode]'); if (!b) return;
+    var on = b.dataset.artmode === 'art';
+    if (!!ST.art.on === on) return;
+    setArtMode(on);
+    toast(on ? '내 아트워크 모드 — 아트워크가 배경이 돼요 🖼' : '기본 템플릿 모드 — 표·체크리스트가 돌아왔어요');
+  });
+  $('artGallery').addEventListener('click', function(e){
+    var sb = e.target.closest('[data-cut-sticker]');
+    if (sb){
+      var lid = addArtCutSticker(sb.dataset.cutSticker, cur);
+      if (lid){ closeDrawers(); toast('아트워크 컷을 스티커로 붙였어요 — 끌어서 옮겨 보세요 ✨', 2600); }
+      return;
+    }
+    var it = e.target.closest('.art-item'); if (!it) return;
+    if (it.dataset.cut === cutIdOf(cur) && ST.art.on){ toast('이미 이 장의 배경이에요'); return; }
+    applyCutToPage(cur, it.dataset.cut);
+  });
+  $('artGallery').addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var it = e.target.closest('.art-item'); if (!it) return;
+    e.preventDefault(); applyCutToPage(cur, it.dataset.cut);
+  });
+  $('artResetBg').addEventListener('click', function(){ resetArtBg(cur); });
+  $('artCardShow').addEventListener('click', function(){ var c = cardOf(cur); if (c) setCardHidden(cur, !c.classList.contains('is-hidden')); });
+  $('artStyleSw').addEventListener('click', function(e){ var b = e.target.closest('[data-artstyle]'); if (!b) return; applyCardStyle(cur, parseInt(b.dataset.artstyle, 10) || 0); });
+  $('artCardReset').addEventListener('click', function(){ resetCardPos(cur); });
+  $('artOpenOrder').addEventListener('click', function(){ closeDrawers(); setTimeout(openOverview, 170); });
+  $('artOrderReset2').addEventListener('click', resetOrder);
+  $('ovOrderReset').addEventListener('click', function(e){ e.stopPropagation(); resetOrder(); });
+  $('ovGrid').addEventListener('click', function(e){
+    var mv = e.target.closest('[data-mv]'); if (!mv) return;
+    e.preventDefault(); e.stopPropagation();
+    var card = mv.closest('.ov-card'); if (!card || mv.disabled) return;
+    movePage(parseInt(card.dataset.go, 10), parseInt(mv.dataset.mv, 10));
+  });
+  $('ovGrid').addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var card = e.target.closest ? e.target.closest('.ov-card') : null;
+    if (!card || e.target.closest('button')) return;
+    e.preventDefault(); go(parseInt(card.dataset.go, 10));
+  });
+  bindSortDnD($('thumbs'), 'y');
+  bindSortDnD($('ovGrid'), 'x');
   $('resetBtn').addEventListener('click', async function(){
-    var ok = await askConfirm('처음 템플릿으로 초기화', '편집한 내용 · 올린 사진 · 업로드한 폰트가 모두 지워지고 처음 템플릿으로 돌아가요. 되돌릴 수 없어요.', '초기화');
+    var ok = await askConfirm('처음 상태로 초기화', '편집한 내용 · 올린 사진 · 업로드한 폰트 · 바꾼 페이지 순서 · 아트워크 설정이 모두 지워지고 처음 상태(내 아트워크 모드)로 돌아가요. 되돌릴 수 없어요.', '초기화');
     if (!ok) return;
     noSaveOnUnload = true;
     try { localStorage.removeItem(LS_KEY); await idbClear('images'); await idbClear('fonts'); await idbClear('stickers'); await idbClear('kv'); } catch(e){}
-    toast('처음 템플릿으로 돌아가는 중…');
+    toast('처음 상태로 돌아가는 중…');
     setTimeout(function(){ location.reload(); }, 250);
   });
 
@@ -3845,6 +4429,23 @@ function bindEvents(){
   /* page delegation: pointer drag / resize / rotate for stickers */
   $('pageFrame').addEventListener('pointerdown', function(e){
     if (preview) return;
+    /* artwork memo card: drag by header, resize by corner handle */
+    var rsEl = e.target.closest ? e.target.closest('.art-resize') : null;
+    var cardEl = e.target.closest ? e.target.closest('.art-card') : null;
+    if (cardEl && (rsEl || (e.target.closest('.art-card-head') && !e.target.closest('button')))){
+      var pgEl = cardEl.closest('.page');
+      var pnCard = pgEl ? parseInt(pgEl.dataset.page, 10) : cur;
+      e.preventDefault();
+      if (selSticker) selectSticker(null);
+      artDrag = {
+        el: cardEl, n: pnCard, pid: e.pointerId, mode: rsEl ? 'w' : 'move',
+        sx: e.clientX, sy: e.clientY,
+        ox: parseInt(cardEl.style.left, 10) || 0, oy: parseInt(cardEl.style.top, 10) || 0,
+        ow: parseInt(cardEl.style.width, 10) || 420
+      };
+      try { cardEl.setPointerCapture(e.pointerId); } catch(err){}
+      return;
+    }
     var stEl = e.target.closest('.sticker');
     if (!stEl){
       if (selSticker) selectSticker(null);
@@ -3905,9 +4506,47 @@ function bindEvents(){
   $('pageFrame').addEventListener('pointerup', endStickerDrag);
   $('pageFrame').addEventListener('pointercancel', endStickerDrag);
 
+  /* artwork memo card drag / resize */
+  $('pageFrame').addEventListener('pointermove', function(e){
+    if (!artDrag || e.pointerId !== artDrag.pid) return;
+    var k = currentK || 1;
+    if (artDrag.mode === 'move'){
+      var nx = Math.round(Math.max(0, Math.min(W - artDrag.ow, artDrag.ox + (e.clientX - artDrag.sx) / k)));
+      var ny = Math.round(Math.max(0, Math.min(H - 44, artDrag.oy + (e.clientY - artDrag.sy) / k)));
+      artDrag.el.style.left = nx + 'px'; artDrag.el.style.top = ny + 'px';
+      syncRestoreChip(artDrag.n);
+    } else {
+      var nw = Math.round(Math.max(240, Math.min(960, artDrag.ow + (e.clientX - artDrag.sx) / k)));
+      artDrag.el.style.width = nw + 'px';
+    }
+  });
+  function endArtDrag(e){
+    if (!artDrag) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== artDrag.pid) return;
+    try { artDrag.el.releasePointerCapture(artDrag.pid); } catch(err){}
+    artDrag = null;
+    scheduleSave();
+  }
+  $('pageFrame').addEventListener('pointerup', endArtDrag);
+  $('pageFrame').addEventListener('pointercancel', endArtDrag);
+
   /* page delegation: clicks */
   $('pageFrame').addEventListener('click', function(e){
     var t = e.target;
+
+    /* artwork card buttons (style / hide / restore) */
+    var cact = t.closest ? t.closest('[data-card-act]') : null;
+    if (cact){
+      e.preventDefault(); e.stopPropagation();
+      if (preview) return;
+      var cpg = cact.closest('.page');
+      var cpn = cpg ? parseInt(cpg.dataset.page, 10) : cur;
+      var cactName = cact.dataset.cardAct;
+      if (cactName === 'style') cycleCardStyle(cpn);
+      else if (cactName === 'hide') setCardHidden(cpn, true);
+      else if (cactName === 'show') setCardHidden(cpn, false);
+      return;
+    }
 
     /* data-go (toc badge/row, etc.) */
     var goEl = t.closest('[data-go]');
@@ -4086,9 +4725,11 @@ function bindEvents(){
     var b = e.target.closest('[data-more]'); if (!b) return;
     var act = b.dataset.more;
     if (act === 'overview'){ closeDrawers(); setTimeout(openOverview, 150); }
+    else if (act === 'art'){ closeDrawers(); setTimeout(function(){ renderArtModeSw(); renderArtGallery(); renderArtCardCtl(); openDrawer('artDrawer'); }, 180); }
     else if (act === 'png'){ closeDrawers(); setTimeout(function(){ exportPNG(cur); }, 150); }
-    else if (act === 'print'){ closeDrawers(); setTimeout(function(){ buildPrintRoot(); window.print(); }, 150); }
+    else if (act === 'print'){ closeDrawers(); setTimeout(printWithArt, 150); }
     else if (act === 'save'){ closeDrawers(); setTimeout(function(){ openDrawer('saveDrawer'); }, 180); }
+    else if (act === 'orderreset'){ closeDrawers(); setTimeout(resetOrder, 150); }
     else if (act === 'reset'){ closeDrawers(); setTimeout(function(){ $('resetBtn').click(); }, 150); }
   });
   $('moreBtn').addEventListener('click', function(){ openDrawer('moreDrawer'); });
@@ -4127,6 +4768,11 @@ async function init(){
     ST.pages = saved.pages || {};
     ST.stickers = saved.stickers || {};
     ST.current = saved.current || 1;
+    ST.order = normOrder(saved.order);
+    ST.art = normArt(saved.art);
+  } else {
+    ST.order = normOrder(null);
+    ST.art = normArt(null);
   }
 
   /* custom fonts */
@@ -4145,6 +4791,8 @@ async function init(){
       else pageEl.innerHTML = ST.pages[n];
     }
   }
+  /* artwork layers (예린님 아트워크 16컷) + 메모 카드 — 기본으로 아트워크 모드 */
+  renderArtAll();
   setupEditable();
 
   /* add mobile zoom button */
@@ -4169,7 +4817,7 @@ async function init(){
   }
   renderAllSlots();
 
-  /* stickers library (IndexedDB) */
+  /* stickers library (IndexedDB) + 아트워크 컷 스티커(기본 제공) */
   if (db){
     try {
       var stEntries = await idbEntries('stickers');
@@ -4180,6 +4828,7 @@ async function init(){
       });
     } catch(e){ console.warn(e); }
   }
+  registerArtStickers();
   renderAllStickers();
 
   /* nav + panels */
